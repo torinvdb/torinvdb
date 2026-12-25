@@ -7,10 +7,10 @@
 Security engineer at [ControlPlane](https://control-plane.io). I work on agentic security in regulated industry, mostly fintech: building the platform agents run on and red teaming them in a sandbox before they reach production.
 
 <p align="center">
-  <a href="https://torinvdb.github.io/torinvdb/"><img src="assets/nav-computer.svg" alt="Galaxy chart of my work in six sectors: AI red teaming, agentic systems, AI governance, DevSecOps and supply chain, cloud native, and Zero Trust" width="864"/></a>
+  <a href="https://torinvdb.github.io/torinvdb/"><img src="assets/nav-computer.svg" alt="Pixel-art star chart of my work, with a planet for each project in six sectors: AI red teaming, agentic systems, AI governance, DevSecOps and supply chain, cloud native, and Zero Trust" width="864"/></a>
 </p>
 
-<p align="center"><a href="https://torinvdb.github.io/torinvdb/">Open the nav computer</a> to explore the chart. The same work is listed below.</p>
+<p align="center"><a href="https://torinvdb.github.io/torinvdb/">Open the star chart</a> to fly between projects. The same work is listed below.</p>
 
 ## Work
 
