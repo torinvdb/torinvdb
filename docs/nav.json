@@ -1,4 +1,21 @@
 {
+  "chart": {
+    "width": 1260,
+    "height": 1150,
+    "cx": 630,
+    "cy": 552,
+    "radius": 418,
+    "tilt": 0.89,
+    "ringTilt": 0.88,
+    "rings": {
+      "2": 138,
+      "3": 143,
+      "4": 143,
+      "6": 164
+    },
+    "year": 240,
+    "turns": 4
+  },
   "core": {
     "name": "Torin",
     "role": "Security engineer at ControlPlane",
@@ -22,6 +39,9 @@
     {
       "id": "redteam",
       "name": "AI red teaming",
+      "color": "#ff7a5c",
+      "icon": "target",
+      "star": "ember",
       "systems": [
         {
           "id": "gpt4o",
@@ -58,23 +78,6 @@
           ]
         },
         {
-          "id": "o3mini",
-          "name": "o3-mini",
-          "year": "2025",
-          "kind": "Reasoning model",
-          "text": "Red teamed the reasoning model ahead of release for jailbreaks and misuse. Credited on the system card.",
-          "links": [
-            {
-              "label": "System card",
-              "url": "https://openai.com/index/o3-mini-system-card/"
-            },
-            {
-              "label": "Case study",
-              "url": "https://control-plane.io/case-studies/openai-red-teaming/"
-            }
-          ]
-        },
-        {
           "id": "deepresearch",
           "name": "Deep Research",
           "year": "2025",
@@ -92,14 +95,19 @@
           ]
         },
         {
-          "id": "wildwest1",
-          "name": "Wild West I",
-          "kind": "Blog post",
-          "text": "Out on the GenAI Wild West, Part I: Red Team Redemption. On foundation model red teaming.",
+          "id": "o3mini",
+          "name": "o3-mini",
+          "year": "2025",
+          "kind": "Reasoning model",
+          "text": "Red teamed the reasoning model ahead of release for jailbreaks and misuse. Credited on the system card.",
           "links": [
             {
-              "label": "Read it",
-              "url": "https://control-plane.io/posts/ai-red-teaming-wild-west-part-1/"
+              "label": "System card",
+              "url": "https://openai.com/index/o3-mini-system-card/"
+            },
+            {
+              "label": "Case study",
+              "url": "https://control-plane.io/case-studies/openai-red-teaming/"
             }
           ]
         },
@@ -114,12 +122,27 @@
               "url": "https://control-plane.io/posts/ai-red-teaming-wild-west-part-2/"
             }
           ]
+        },
+        {
+          "id": "wildwest1",
+          "name": "Wild West I",
+          "kind": "Blog post",
+          "text": "Out on the GenAI Wild West, Part I: Red Team Redemption. On foundation model red teaming.",
+          "links": [
+            {
+              "label": "Read it",
+              "url": "https://control-plane.io/posts/ai-red-teaming-wild-west-part-1/"
+            }
+          ]
         }
       ]
     },
     {
       "id": "agentic",
       "name": "Agentic systems",
+      "color": "#45d6bd",
+      "icon": "robot",
+      "star": "teal",
       "systems": [
         {
           "id": "runtime",
@@ -164,50 +187,11 @@
       ]
     },
     {
-      "id": "governance",
-      "name": "AI governance",
-      "systems": [
-        {
-          "id": "finosgov",
-          "name": "FINOS AI Governance",
-          "kind": "Industry framework",
-          "text": "Contributor to the FINOS AI Governance Framework, which covers risks and controls for AI adoption in financial services.",
-          "links": [
-            {
-              "label": "Framework",
-              "url": "https://air-governance-framework.finos.org/"
-            }
-          ]
-        },
-        {
-          "id": "finosready",
-          "name": "FINOS AI Readiness",
-          "kind": "Industry framework",
-          "text": "Co-authored the FINOS AI readiness work for regulated industry.",
-          "links": [
-            {
-              "label": "Repository",
-              "url": "https://github.com/finos/ai-readiness"
-            }
-          ]
-        },
-        {
-          "id": "govrepo",
-          "name": "AI Governance Framework",
-          "kind": "Open source",
-          "text": "Open source AI governance framework.",
-          "links": [
-            {
-              "label": "Repository",
-              "url": "https://github.com/torinvdb/ai-governance-framework"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "devsecops",
       "name": "DevSecOps and supply chain",
+      "color": "#a98bff",
+      "icon": "chain",
+      "star": "violet",
       "systems": [
         {
           "id": "vex",
@@ -251,6 +235,9 @@
     {
       "id": "cloudnative",
       "name": "Cloud native",
+      "color": "#5bb6ff",
+      "icon": "cloud",
+      "star": "sky",
       "systems": [
         {
           "id": "envoy",
@@ -285,6 +272,9 @@
     {
       "id": "zerotrust",
       "name": "Zero Trust",
+      "color": "#a5d85a",
+      "icon": "shield",
+      "star": "moss",
       "systems": [
         {
           "id": "lfs482",
@@ -328,6 +318,143 @@
           ]
         }
       ]
+    },
+    {
+      "id": "governance",
+      "name": "AI governance",
+      "color": "#f4bd4f",
+      "icon": "scales",
+      "star": "gold",
+      "systems": [
+        {
+          "id": "finosgov",
+          "name": "FINOS AI Governance",
+          "kind": "Industry framework",
+          "text": "Contributor to the FINOS AI Governance Framework, which covers risks and controls for AI adoption in financial services.",
+          "links": [
+            {
+              "label": "Framework",
+              "url": "https://air-governance-framework.finos.org/"
+            }
+          ]
+        },
+        {
+          "id": "finosready",
+          "name": "FINOS AI Readiness",
+          "kind": "Industry framework",
+          "text": "Co-authored the FINOS AI readiness work for regulated industry.",
+          "links": [
+            {
+              "label": "Repository",
+              "url": "https://github.com/finos/ai-readiness"
+            }
+          ]
+        },
+        {
+          "id": "govrepo",
+          "name": "AI Governance Framework",
+          "kind": "Open source",
+          "text": "Open source AI governance framework.",
+          "links": [
+            {
+              "label": "Repository",
+              "url": "https://github.com/torinvdb/ai-governance-framework"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "a": "gpt4o",
+      "b": "operator",
+      "why": "Same red teaming case study"
+    },
+    {
+      "a": "operator",
+      "b": "deepresearch",
+      "why": "Both are agents, tested for prompt injection"
+    },
+    {
+      "a": "deepresearch",
+      "b": "o3mini",
+      "why": "Same red teaming case study"
+    },
+    {
+      "a": "gpt4o",
+      "b": "wildwest1",
+      "why": "On red teaming foundation models"
+    },
+    {
+      "a": "wildwest1",
+      "b": "wildwest2",
+      "why": "Two parts of one series"
+    },
+    {
+      "a": "operator",
+      "b": "runtime",
+      "why": "Agent security, from the attack side and the build side"
+    },
+    {
+      "a": "runtime",
+      "b": "training",
+      "why": "Agent sandboxing"
+    },
+    {
+      "a": "ethics",
+      "b": "dynastai",
+      "why": "Open source LLM work"
+    },
+    {
+      "a": "runtime",
+      "b": "vex",
+      "why": "Agents working in sandboxes"
+    },
+    {
+      "a": "runtime",
+      "b": "eks",
+      "why": "Kubernetes in financial services"
+    },
+    {
+      "a": "runtime",
+      "b": "finosgov",
+      "why": "AI in financial services"
+    },
+    {
+      "a": "argotm",
+      "b": "argorce",
+      "why": "The attack chain maps to its findings"
+    },
+    {
+      "a": "argotm",
+      "b": "envoy",
+      "why": "CNCF end user threat models"
+    },
+    {
+      "a": "envoy",
+      "b": "lfs482",
+      "why": "Envoy"
+    },
+    {
+      "a": "lfs482",
+      "b": "lfs183",
+      "why": "Companion courses"
+    },
+    {
+      "a": "lfs183",
+      "b": "nist",
+      "why": "Zero Trust"
+    },
+    {
+      "a": "finosgov",
+      "b": "finosready",
+      "why": "FINOS, for regulated industry"
+    },
+    {
+      "a": "finosgov",
+      "b": "govrepo",
+      "why": "AI governance frameworks"
     }
   ]
 }
