@@ -60,9 +60,6 @@ PLANETS = {
     "ethics": dict(kind="split", base="teal", alt="ice", r=17),
     "dynastai": dict(kind="crystal", base="teal", alt="teal", r=17),
     "finosgov": dict(kind="bands", base="gold", alt="sand", r=17, ring="gold"),
-    "finosready": dict(kind="land", base="gold", alt="moss", r=17, clouds=0.42),
-    "govrepo": dict(kind="crater", base="gold", alt="sand", r=15, moon="slate"),
-    "vex": dict(kind="lava", base="violet", alt="teal", r=18),
     "argotm": dict(kind="bands", base="violet", alt="ember", r=22, storm=True),
     "argorce": dict(kind="shatter", base="violet", alt="ember", r=18),
     "envoy": dict(kind="land", base="sky", alt="ice", r=18, ring="ice"),
@@ -300,7 +297,7 @@ def galaxy(data, n=640):
     k = len(data["sectors"])
     warp = fbm(xx / 46, yy / 46, 3, 5) - 0.5
     dust = fbm(xx / 24 + 40, yy / 24, 5, 5)
-    where = 392 / 660                                       # sector orbit as a share of the image
+    where = data["chart"]["radius"] / 704                                       # sector orbit as a share of the image
     phase = th + np.pi / 2 - 1.25 * np.log(np.maximum(d, 0.03) / where) + warp * 1.1
     arm = np.cos(phase * k) * 0.5 + 0.5
     who = np.round(phase / (2 * np.pi / k)).astype(int) % k

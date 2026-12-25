@@ -4,14 +4,13 @@
     "height": 1150,
     "cx": 630,
     "cy": 552,
-    "radius": 418,
+    "radius": 362,
     "tilt": 0.89,
     "ringTilt": 0.88,
     "rings": {
-      "2": 138,
-      "3": 143,
-      "4": 143,
-      "6": 164
+      "3": 146,
+      "4": 156,
+      "7": 180
     },
     "year": 240,
     "turns": 4
@@ -37,8 +36,8 @@
   },
   "sectors": [
     {
-      "id": "redteam",
-      "name": "AI red teaming",
+      "id": "aisecurity",
+      "name": "AI safety and security",
       "color": "#ff7a5c",
       "icon": "target",
       "star": "ember",
@@ -112,8 +111,20 @@
           ]
         },
         {
+          "id": "wildwest1",
+          "name": "AI red teaming 1",
+          "kind": "Blog post",
+          "text": "Out on the GenAI Wild West, Part I: Red Team Redemption. On foundation model red teaming.",
+          "links": [
+            {
+              "label": "Read it",
+              "url": "https://control-plane.io/posts/ai-red-teaming-wild-west-part-1/"
+            }
+          ]
+        },
+        {
           "id": "wildwest2",
-          "name": "Wild West II",
+          "name": "AI red teaming 2",
           "kind": "Blog post",
           "text": "Out on the GenAI Wild West, Part II: The Long Arm of the Law. The second part of the series.",
           "links": [
@@ -124,14 +135,14 @@
           ]
         },
         {
-          "id": "wildwest1",
-          "name": "Wild West I",
-          "kind": "Blog post",
-          "text": "Out on the GenAI Wild West, Part I: Red Team Redemption. On foundation model red teaming.",
+          "id": "finosgov",
+          "name": "FINOS AI Governance Framework",
+          "kind": "Industry framework",
+          "text": "Contributor to the FINOS AI Governance Framework, which covers risks and controls for AI adoption in financial services.",
           "links": [
             {
-              "label": "Read it",
-              "url": "https://control-plane.io/posts/ai-red-teaming-wild-west-part-1/"
+              "label": "Framework",
+              "url": "https://air-governance-framework.finos.org/"
             }
           ]
         }
@@ -139,7 +150,7 @@
     },
     {
       "id": "agentic",
-      "name": "Agentic systems",
+      "name": "Agentic AI engineering",
       "color": "#45d6bd",
       "icon": "robot",
       "star": "teal",
@@ -187,18 +198,27 @@
       ]
     },
     {
-      "id": "devsecops",
-      "name": "DevSecOps and supply chain",
-      "color": "#a98bff",
-      "icon": "chain",
-      "star": "violet",
+      "id": "cloudnative",
+      "name": "Cloud native security",
+      "color": "#5bb6ff",
+      "icon": "cloud",
+      "star": "sky",
       "systems": [
         {
-          "id": "vex",
-          "name": "VEX remediation",
-          "kind": "Supply chain security",
-          "text": "Scanners produce more findings than any team can triage. I operationalize VEX so a finding comes with a statement about whether it's exploitable in that build, then use agentic remediation and sandboxed red teaming to work the ones that are.",
-          "links": []
+          "id": "envoy",
+          "name": "Envoy Gateway threat model",
+          "kind": "CNCF end user threat model",
+          "text": "Built a multi-tenant cluster with Envoy Gateway implementing the Gateway API, threat modeled it from the end user's deployment, and worked with the maintainers to push fixes upstream.",
+          "links": [
+            {
+              "label": "Threat model",
+              "url": "https://gateway.envoyproxy.io/docs/tasks/security/threat-model/"
+            },
+            {
+              "label": "Blog post",
+              "url": "https://control-plane.io/posts/envoy-gateway-threat-model/"
+            }
+          ]
         },
         {
           "id": "argotm",
@@ -227,31 +247,6 @@
             {
               "label": "Read it",
               "url": "https://control-plane.io/posts/argo-cd-repo-server-rce/"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "cloudnative",
-      "name": "Cloud native",
-      "color": "#5bb6ff",
-      "icon": "cloud",
-      "star": "sky",
-      "systems": [
-        {
-          "id": "envoy",
-          "name": "Envoy Gateway threat model",
-          "kind": "CNCF end user threat model",
-          "text": "Built a multi-tenant cluster with Envoy Gateway implementing the Gateway API, threat modeled it from the end user's deployment, and worked with the maintainers to push fixes upstream.",
-          "links": [
-            {
-              "label": "Threat model",
-              "url": "https://gateway.envoyproxy.io/docs/tasks/security/threat-model/"
-            },
-            {
-              "label": "Blog post",
-              "url": "https://control-plane.io/posts/envoy-gateway-threat-model/"
             }
           ]
         },
@@ -318,51 +313,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "governance",
-      "name": "AI governance",
-      "color": "#f4bd4f",
-      "icon": "scales",
-      "star": "gold",
-      "systems": [
-        {
-          "id": "finosgov",
-          "name": "FINOS AI Governance",
-          "kind": "Industry framework",
-          "text": "Contributor to the FINOS AI Governance Framework, which covers risks and controls for AI adoption in financial services.",
-          "links": [
-            {
-              "label": "Framework",
-              "url": "https://air-governance-framework.finos.org/"
-            }
-          ]
-        },
-        {
-          "id": "finosready",
-          "name": "FINOS AI Readiness",
-          "kind": "Industry framework",
-          "text": "Co-authored the FINOS AI readiness work for regulated industry.",
-          "links": [
-            {
-              "label": "Repository",
-              "url": "https://github.com/finos/ai-readiness"
-            }
-          ]
-        },
-        {
-          "id": "govrepo",
-          "name": "AI Governance Framework",
-          "kind": "Open source",
-          "text": "Open source AI governance framework.",
-          "links": [
-            {
-              "label": "Repository",
-              "url": "https://github.com/torinvdb/ai-governance-framework"
-            }
-          ]
-        }
-      ]
     }
   ],
   "relations": [
@@ -408,11 +358,6 @@
     },
     {
       "a": "runtime",
-      "b": "vex",
-      "why": "Agents working in sandboxes"
-    },
-    {
-      "a": "runtime",
       "b": "eks",
       "why": "Kubernetes in financial services"
     },
@@ -445,16 +390,6 @@
       "a": "lfs183",
       "b": "nist",
       "why": "Zero Trust"
-    },
-    {
-      "a": "finosgov",
-      "b": "finosready",
-      "why": "FINOS, for regulated industry"
-    },
-    {
-      "a": "finosgov",
-      "b": "govrepo",
-      "why": "AI governance frameworks"
     }
   ]
 }
