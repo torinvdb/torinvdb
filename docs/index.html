@@ -197,7 +197,7 @@
   Promise.all([json("nav.json"), json("icons.json")])
     .then(async ([d, i]) => {
       data = d; icons = i; C = d.chart;
-      await Promise.all(["core", "galaxy", ...d.sectors.flatMap(s => ["star-" + s.id, ...s.systems.map(y => y.id)])].map(load));
+      await Promise.all(["core", "galaxy", "ship", ...d.sectors.flatMap(s => ["star-" + s.id, ...s.systems.map(y => y.id)])].map(load));
       build();
     })
     .catch(e => { console.error(e); $("oops").hidden = false; panel.style.display = $("bar").style.display = "none"; });
@@ -305,17 +305,7 @@
   }
 
   /* ---- drawing */
-  const shipArt = (() => {
-    const rows = [
-      "......KK....", "......KoK...", ".KKK..KwwK..", ".KccKKKwwwK.", "KyKccwwwwbbK", "yyKcwwwwwbbK",
-      "yyKcwwwwwbbK", "KyKccwwwwbbK", ".KccKKKwwwK.", ".KKK..KwwK..", "......KoK...", "......KK....",
-    ], key = { K: INK, w: "#f3e4ff", c: "#8f83c4", o: "#ee7044", b: "#3dbd9d", y: "#ffb066" };
-    const c = document.createElement("canvas"); c.width = c.height = 12;
-    const x = c.getContext("2d");
-    rows.forEach((r, j) => [...r].forEach((ch, i) => { if (key[ch]) { x.fillStyle = key[ch]; x.fillRect(i, j, 1, 1); } }));
-    return c;
-  })();
-  const ship = { x: 0, y: 0, a: 0, t: 1, from: null, trail: [] };
+  const ship = { x: 0, y: 0, a: 0, roll: 0, t: 1, ms: 1, from: null, trail: [] };
 
   function draw(now) {
     const r = sky.width / innerWidth, f = free(), z = cam.z * r;
@@ -383,14 +373,15 @@
     }
     // ship and its exhaust
     ship.trail.forEach((q, i) => {
-      const w = 4 * z; g.globalAlpha = i / ship.trail.length * 0.8; g.fillStyle = i % 2 ? "#ffb066" : "#fff5c4";
+      const w = 4 * z; g.globalAlpha = i / ship.trail.length * 0.8; g.fillStyle = i % 2 ? "#3dbd9d" : "#d9fbe0";
       g.fillRect(X(q.x) - w / 2, Y(q.y) - w / 2, w, w);
     });
     g.globalAlpha = 1;
-    const sw = 2.6 * z;
-    g.setTransform(Math.cos(ship.a) * sw, Math.sin(ship.a) * sw, -Math.sin(ship.a) * sw, Math.cos(ship.a) * sw, X(ship.x), Y(ship.y));
-    g.drawImage(shipArt, -6, -6);
-    g.setTransform(1, 0, 0, 1, 0, 0);
+    // ship.png holds the model rendered at 32 headings; rows are bank (left, level, right) by engine frame
+    const n = 40, col = ((Math.round(ship.a / TAU * 32) % 32) + 32) % 32, flying = ship.t < 1;
+    const bank = ship.roll < -0.35 ? 0 : ship.roll > 0.35 ? 2 : 1, burn = (flying ? 2 : 0) + (calm.matches ? 0 : Math.floor(now / 90) % 2);
+    const d = 56 * z;
+    g.drawImage(img.ship, col * n, (bank * 4 + burn) * n, n, n, X(ship.x) - d / 2, Y(ship.y) - d / 2, d, d);
 
     // names and hit areas ride along in screen space, so text stays sharp at any zoom
     const k = Math.round(Math.max(0.85, Math.min(1.45, cam.z < 1 ? 0.55 + cam.z * 0.5 : Math.pow(cam.z, 0.5))) * 20) / 20;
@@ -435,7 +426,7 @@
   /* ---- the ship flies a curve to whatever you pick, then circles it */
   function berth(now) {
     const p = all.find(q => q.data.id === sel.id), s = sel.sector !== null ? sectors[sel.sector] : null;
-    const o = p || s || core, rad = p ? 58 : s ? 66 : 122, a = calm.matches ? -0.8 : now / (p ? 1500 : 3200);
+    const o = p || s || core, rad = p ? 64 : s ? 74 : 128, a = calm.matches ? -0.8 : now / (p ? 1500 : 3200);
     return { x: o.x + rad * Math.cos(a), y: o.y - (s && !p ? LIFT : 0) + rad * 0.62 * Math.sin(a) };
   }
   function sail(dt, now) {
@@ -450,7 +441,12 @@
     } else { ship.x = to.x; ship.y = to.y; }
     if (ship.trail.length > 26 || (ship.t >= 1 && ship.trail.length)) ship.trail.shift();
     const dx = ship.x - was.x, dy = ship.y - was.y;
-    if (Math.hypot(dx, dy) > 0.05) ship.a = Math.round(Math.atan2(dy, dx) / (TAU / 32)) * (TAU / 32);     // turns in steps, like a sprite
+    if (Math.hypot(dx, dy) > 0.02 && dt) {
+      const to = Math.atan2(dy, dx), off = Math.atan2(Math.sin(to - ship.a), Math.cos(to - ship.a));
+      const by = off * (1 - Math.exp(-dt * 9));                             // swings round rather than snapping, and leans into the turn
+      ship.a += by;
+      ship.roll += (Math.max(-1, Math.min(1, by / dt / 1.6)) - ship.roll) * (1 - Math.exp(-dt * 5));
+    }
   }
 
   /* ---- picking things */

@@ -7,7 +7,7 @@ Paints the star chart's sprites from docs/nav.json, all in code:
   docs/sprites/star-<id>.png     the star each sector turns around
   docs/sprites/galaxy.png        the spiral behind the chart, one arm per sector
 
-    python3 chart/planets.py
+    python3 chart/planets.py      # the ship has its own model in chart/ship.py
 
 Needs numpy and Pillow. Output is deterministic. A system that has no entry in
 PLANETS gets one picked from its id, so adding a project to nav.json is enough.
@@ -330,7 +330,8 @@ def main():
         data = json.load(f)
     os.makedirs(OUT, exist_ok=True)
     for old in os.listdir(OUT):
-        os.remove(os.path.join(OUT, old))
+        if old != "ship.png":                                # chart/ship.py owns that one
+            os.remove(os.path.join(OUT, old))
     for sec in data["sectors"]:
         save_strip(star_frames(64, 15, sec["star"], 17, zlib.crc32(sec["id"].encode()) % 97),
                    os.path.join(OUT, f"star-{sec['id']}.png"))
