@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Torin's star chart</title>
-<meta name="description" content="Torin's security work as a star chart: six sectors, with a planet for every project. Pick one to fly there and read about it.">
+<meta name="description" content="Torin's security work as a turning galaxy: six sectors, a planet for every project, and links that show how they connect.">
 <meta name="theme-color" content="#090a1c">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23e5ab42' d='M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z'/%3E%3Cpath fill='%23fff5c4' d='M2 2h3v2H2z'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/Jersey10.woff2" as="font" type="font/woff2" crossorigin>
@@ -32,146 +32,125 @@
   a { color: inherit; }
   :focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
 
-  /* ---- chart */
+  /* ---- chart: one canvas for the galaxy, real buttons on top for names and picking */
   #stage { position: fixed; inset: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
   #stage.dragging { cursor: grabbing; }
-  #stars { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-  #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-  #world.fly { transition: transform .95s cubic-bezier(.45, .05, .15, 1); }
-  #world > img, #lanes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  #world > img { image-rendering: pixelated; }
-  #lanes { overflow: visible; }
-  .link, .route { fill: none; stroke: var(--c); transition: stroke-opacity .3s; }
-  .link { stroke-width: 2; stroke-opacity: .5; }
-  .route { stroke-width: 3; stroke-opacity: .75; stroke-dasharray: 3 11; stroke-linecap: square; animation: flow 1.8s linear infinite; }
-  .trail { fill: none; stroke: var(--sun); stroke-width: 3; stroke-dasharray: 3 9; stroke-linecap: square; opacity: 0; transition: opacity .5s; }
-  .trail.on { opacity: .9; }
-  @keyframes flow { to { stroke-dashoffset: -28; } }
+  #sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .spot { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+  .spot button { position: absolute; left: 50%; top: 50%; translate: -50% -50%; border-radius: 50%; }
+  .spot .name {
+    position: absolute; left: 0; translate: -50% 0; width: max-content; max-width: calc(122px * var(--k, 1)); text-align: center; text-wrap: balance;
+    font-size: calc(15px * var(--k, 1)); line-height: 1.14; font-weight: 600; pointer-events: none; transition: opacity .25s;
+    paint-order: stroke; -webkit-text-stroke: 5px var(--ink);
+  }
+  .spot.sector .name { max-width: calc(158px * var(--k, 1)); font: calc(27px * var(--k, 1))/.85 var(--pixel); color: var(--c); -webkit-text-stroke-width: 6px; }
+  .spot.core .name { font: 42px/1 var(--pixel); color: var(--sun); -webkit-text-stroke-width: 8px; }
+  .spot button:hover + .name, .spot.on .name { color: var(--sun); }
+  .spot button:focus-visible { outline: 3px solid var(--sun); outline-offset: 0; }
+  .spot.dim .name { opacity: .22; }
+  .spot.mute .name { opacity: 0; }
+  .spot button:hover + .name { opacity: 1; }
 
-  .sprite { display: block; background-size: 2400% 100%; image-rendering: pixelated; animation: spin 12s steps(24, jump-none) infinite; }
+  .sprite { display: block; background-size: 4800% 100%; image-rendering: pixelated; animation: spin 16s steps(48, jump-none) infinite; }
+  .sprite.burn { animation-duration: 7s; }
   @keyframes spin { from { background-position: 0 0; } to { background-position: 100% 0; } }
-
-  .body { position: absolute; width: 104px; margin-left: -52px; text-align: center; transition: opacity .3s; }
-  .body .sprite { width: 78px; height: 78px; margin: 0 auto; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
-  .body:hover .sprite, .body:focus-visible .sprite { transform: scale(1.16); }
-  .body .name {
-    display: block; position: relative; margin: -6px -30px 0; font-size: 17px; line-height: 20px; font-weight: 600; text-wrap: balance;
-    paint-order: stroke; -webkit-text-stroke: 5px var(--ink); transition: opacity .3s;
-  }
-  .body:hover .name, .body.on .name { color: var(--sun); }
-  .body:focus-visible { outline: none; }
-  /* four corner ticks around the body being visited */
-  .body::before {
-    content: ""; position: absolute; left: 50%; top: 39px; width: 74px; height: 74px; margin: -37px; opacity: 0; transform: scale(1.4);
-    transition: transform .25s, opacity .2s; pointer-events: none;
-    --t: linear-gradient(var(--sun) 0 0);
-    background: var(--t) 0 0/14px 3px, var(--t) 0 0/3px 14px, var(--t) 100% 0/14px 3px, var(--t) 100% 0/3px 14px,
-                var(--t) 0 100%/14px 3px, var(--t) 0 100%/3px 14px, var(--t) 100% 100%/14px 3px, var(--t) 100% 100%/3px 14px;
-    background-repeat: no-repeat;
-  }
-  .body.on::before, .body:focus-visible::before { opacity: 1; transform: none; }
-
-  .core { width: 192px; margin-left: -96px; }
-  .core .sprite { width: 192px; height: 192px; animation-duration: 4.8s; }
-  .core .name { margin: -38px 0 0; font: 46px/1 var(--pixel); color: var(--sun); -webkit-text-stroke-width: 8px; }
-  .core::before { display: none; }
-  .core:focus-visible .name { text-decoration: underline; text-underline-offset: 5px; }
-
-  .sector {
-    position: absolute; white-space: nowrap; color: var(--c); font: 40px/1 var(--pixel); transform-origin: 0 100%;
-    paint-order: stroke; -webkit-text-stroke: 7px var(--ink); transition: opacity .3s;
-  }
-  .sector:hover { filter: brightness(1.25); }
-
-  /* one sector picked: the rest step back */
-  .focus [data-s]:not(.lit) { opacity: .28; }
-  .focus .link:not(.lit), .focus .route:not(.lit) { stroke-opacity: .14; opacity: 1; }
-  /* far out, project names would be too small to read, so only sectors are named */
-  .far .body:not(.core) .name { opacity: 0; }
-
-  #ship { position: absolute; left: 0; top: 0; width: 36px; height: 36px; margin: -18px; pointer-events: none; image-rendering: pixelated; }
+  .i { width: 15px; height: 15px; flex: none; fill: currentColor; shape-rendering: crispEdges; }
 
   /* ---- chrome */
   .deck { background: var(--deck); box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--edge), 0 18px 40px 4px rgba(3, 3, 14, .65); }
   #panel {
-    position: fixed; right: 22px; top: 22px; bottom: 98px; width: var(--panel);
+    position: fixed; right: 22px; top: 22px; bottom: 112px; width: var(--panel);
     display: flex; flex-direction: column; overflow: hidden;
   }
-  #panel header { position: relative; flex: none; height: 196px; background: var(--ink) url("sprites/nebula.png") center/1200px; image-rendering: pixelated; overflow: hidden; }
+  #panel header { position: relative; flex: none; height: 204px; background: var(--ink) url("sprites/galaxy.png") 50% 38%/1280px; image-rendering: pixelated; overflow: hidden; }
   #panel header::after { content: ""; position: absolute; inset: auto 0 0; height: 4px; background: var(--c); }
   #panel header .sprite { position: absolute; left: 50%; top: 50%; width: 192px; height: 192px; margin: -98px -96px; }
   #panel .scroll { flex: 1; overflow-y: auto; padding: 20px 24px 24px; scrollbar-color: var(--edge) transparent; }
-  .crumb { color: var(--c); font: 1.4rem/1 var(--pixel); }
-  .crumb:is(button):hover { text-decoration: underline; text-underline-offset: 3px; }
+  .crumb { display: inline-flex; align-items: center; gap: 8px; color: var(--c); font: 1.4rem/1 var(--pixel); }
+  .crumb:hover { color: var(--sun); }
   #panel h1, #panel h2 { margin: 6px 0 4px; font: 400 2.6rem/.92 var(--pixel); color: var(--sun); text-wrap: balance; }
+  #panel h3 { display: flex; align-items: center; gap: 9px; margin: 26px 0 6px; font: 400 1.5rem/1 var(--pixel); color: var(--c, var(--gold)); }
+  #panel h3 button { display: inherit; align-items: inherit; gap: inherit; }
+  #panel h3 button:hover { color: var(--sun); }
   .kind { margin: 0 0 14px; color: var(--soft); }
   #panel p.text { margin: 0 0 20px; }
   .links { display: flex; flex-wrap: wrap; gap: 12px; }
   .links a {
-    padding: 7px 14px 8px; font-weight: 600; text-decoration: none; color: var(--ink); background: var(--c);
+    display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px 8px; font-weight: 600; text-decoration: none; color: var(--ink); background: var(--c);
     box-shadow: inset 0 -4px 0 rgba(9, 10, 28, .28);
   }
   .links a:hover { background: var(--sun); }
   .links a:active { box-shadow: inset 0 4px 0 rgba(9, 10, 28, .28); }
   .none { margin: 0; color: var(--soft); }
-  .roster { list-style: none; margin: 0; padding: 0; }
-  .roster button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 4px; text-align: left; font-weight: 600; }
+  .roster { list-style: none; margin: 0 -8px; padding: 0; }
+  .roster button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 5px 8px; text-align: left; font-weight: 600; line-height: 1.35; }
   .roster button:hover { background: var(--deck-hi); color: var(--sun); }
-  .roster .sprite { flex: none; width: 48px; height: 48px; }
-  .roster small { display: block; font-size: .875rem; font-weight: 400; color: var(--soft); line-height: 1.3; }
-  .step { flex: none; display: flex; justify-content: space-between; border-top: 2px solid var(--edge); }
-  .step button { flex: 1; padding: 10px 0 11px; font: 1.5rem/1 var(--pixel); color: var(--soft); }
+  .roster .sprite { flex: none; width: 52px; height: 52px; }
+  .roster small { display: block; font-size: .875rem; font-weight: 400; color: var(--soft); }
+  .step { flex: none; display: flex; border-top: 2px solid var(--edge); }
+  .step button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 11px 0 12px; font: 1.5rem/1 var(--pixel); color: var(--soft); }
   .step button + button { border-left: 2px solid var(--edge); }
   .step button:hover { background: var(--deck-hi); color: var(--sun); }
 
-  #bar { position: fixed; left: 22px; right: 22px; bottom: 22px; display: flex; align-items: stretch; height: 54px; }
-  #bar .tabs { display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-  #bar button, #bar a { flex: none; display: flex; align-items: center; gap: 9px; padding: 0 16px; font: 1.5rem/1 var(--pixel); color: var(--soft); white-space: nowrap; text-decoration: none; }
-  #bar .tabs button::before { content: ""; width: 10px; height: 10px; background: var(--c); }
+  /* ---- bottom bar: where you are, where you can go, how the chart moves */
+  #bar { position: fixed; left: 22px; right: 22px; bottom: 22px; height: 68px; display: flex; }
+  #bar .group { display: flex; }
+  #bar .group + .group { border-left: 2px solid var(--edge); }
+  #bar .tabs { flex: 1; min-width: 0; justify-content: space-between; }
+  #bar button, #bar a {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    min-width: 60px; padding: 0 12px; color: var(--soft); font: 1.2rem/1 var(--pixel); white-space: nowrap; text-decoration: none;
+  }
+  #bar .tabs button { flex: 1 1 auto; }
+  #bar .i { width: 30px; height: 30px; transition: transform .16s steps(3); }
+  #bar .tabs .i { color: var(--c); }
   #bar button:hover, #bar a:hover { color: var(--sun); background: var(--deck-hi); }
-  #bar button[aria-pressed="true"] { color: var(--ink); background: var(--c); }
-  #bar button[aria-pressed="true"]::before { background: var(--ink); }
+  #bar button:hover .i, #bar a:hover .i { transform: translateY(-3px); }
+  #bar [aria-pressed="true"], #bar [aria-pressed="true"]:hover { color: var(--ink); background: var(--c); }
+  #bar .tabs [aria-pressed="true"] .i { color: var(--ink); }
+  /* a small notch points from the active tab up to the chart */
+  #bar [aria-pressed="true"]::before { content: ""; position: absolute; left: 50%; top: -12px; width: 12px; height: 8px; margin-left: -6px; background: linear-gradient(var(--c) 0 0) 50% 0/4px 4px no-repeat, linear-gradient(var(--c) 0 0) 0 100%/12px 4px no-repeat; }
+  #bar .tools button, #bar .tools a { min-width: 52px; padding: 0 8px; }
+  #bar .tools .i { width: 30px; height: 30px; }
   #bar :focus-visible { outline-offset: -4px; }
-  #bar .end { display: flex; border-left: 2px solid var(--edge); }
-  #bar .zoom { width: 48px; padding: 0; justify-content: center; font-size: 2rem; }
+
+  @media (max-width: 1320px) { #bar button, #bar a { font-size: 1.1rem; padding: 0 7px; } :root { --panel: 340px; } }
+  @media (max-width: 1120px) and (min-width: 821px) { #bar .tools span { display: none; } #bar .tools button, #bar .tools a { min-width: 44px; } }
+  @media (max-width: 820px) {
+    #panel { left: 8px; right: 8px; top: auto; bottom: 72px; width: auto; height: 46vh; height: 46dvh; border-top: 4px solid var(--c); }
+    #panel header { position: absolute; z-index: 1; right: 8px; top: 0; width: 96px; height: 96px; background: none; pointer-events: none; }
+    #panel header::after { display: none; }
+    #panel header .sprite { width: 96px; height: 96px; margin: -48px; }
+    #panel .scroll { padding: 16px 18px 18px; }
+    #panel h1, #panel h2, .kind, .crumb { max-width: calc(100% - 92px); }
+    #panel h1, #panel h2 { font-size: 2.1rem; }
+    #bar { left: 8px; right: 8px; bottom: 8px; height: 54px; }
+    #bar button, #bar .tools button { flex: 1 1 0; min-width: 0; padding: 0; }
+    #bar .views { flex: 2 1 0; }
+    #bar .tabs { flex: 6 1 0; }
+    #bar .tools { flex: 1 1 0; }
+    #bar span, #bar a, #bar .zoom { display: none; }
+    #bar .i, #bar .tools .i { width: 30px; height: 30px; }
+    .spot .name { font-size: calc(13px * var(--k, 1)); }
+    .spot.sector .name { font-size: calc(21px * var(--k, 1)); max-width: calc(124px * var(--k, 1)); }
+    .spot.core .name { font-size: 28px; }
+  }
+  @media (max-height: 740px) and (min-width: 821px) { #panel header { height: 120px; } #panel header .sprite { width: 96px; height: 96px; margin: -50px -48px; } }
+  @media (prefers-reduced-motion: reduce) { .sprite { animation: none; } #bar .i { transition: none; } }
 
   #oops { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; }
   #oops[hidden] { display: none; }
 
-  @media (max-width: 1180px) { #bar button, #bar a { padding: 0 12px; font-size: 1.35rem; } :root { --panel: 340px; } }
-  @media (max-width: 820px) {
-    #panel { left: 8px; right: 8px; top: auto; bottom: 70px; width: auto; height: 47vh; height: 47dvh; }
-    #panel header { position: absolute; right: 8px; top: 0; width: 96px; height: 96px; background: none; }
-    #panel header::after { display: none; }
-    #panel header .sprite { width: 96px; height: 96px; margin: -48px; }
-    #panel { border-top: 4px solid var(--c); }
-    #panel .scroll { padding: 16px 18px 18px; }
-    #panel h1, #panel h2, .kind, .crumb { max-width: calc(100% - 86px); }
-    #panel h1, #panel h2 { font-size: 2.1rem; }
-    #bar { left: 8px; right: 8px; bottom: 8px; height: 52px; }
-    #bar .zoom { display: none; }
-  }
-  @media (max-height: 740px) and (min-width: 821px) { #panel header { height: 120px; } #panel header .sprite { width: 96px; height: 96px; margin: -50px -48px; } }
-  @media (prefers-reduced-motion: reduce) {
-    .sprite, .route { animation: none; }
-    #world.fly, .body .sprite, .body::before { transition: none; }
-  }
 </style>
 </head>
 <body>
 <main>
-  <div id="stage">
-    <canvas id="stars" aria-hidden="true"></canvas>
-    <div id="world"></div>
-  </div>
+  <div id="stage"><canvas id="sky" aria-hidden="true"></canvas></div>
   <section id="panel" class="deck" aria-live="polite" aria-label="Details"></section>
-  <nav id="bar" class="deck" aria-label="Sectors">
-    <div class="tabs" id="tabs"></div>
-    <div class="end">
-      <button type="button" class="zoom" id="out" aria-label="Zoom out">-</button>
-      <button type="button" class="zoom" id="in" aria-label="Zoom in">+</button>
-      <a href="https://github.com/torinvdb">GitHub</a>
-    </div>
+  <nav id="bar" class="deck" aria-label="Chart">
+    <div class="group views" id="views"></div>
+    <div class="group tabs" id="tabs"></div>
+    <div class="group tools" id="tools"></div>
   </nav>
   <div id="oops" hidden><p>The chart didn't load. Reload the page, or see the same list on <a href="https://github.com/torinvdb">GitHub</a>.</p></div>
 </main>
@@ -179,14 +158,18 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const SVGNS = "http://www.w3.org/2000/svg";
-  const stage = $("stage"), world = $("world"), panel = $("panel");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const narrow = matchMedia("(max-width: 820px)");
+  const stage = $("stage"), panel = $("panel"), sky = $("sky"), g = sky.getContext("2d");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), narrow = matchMedia("(max-width: 820px)");
+  const TAU = Math.PI * 2, FRAMES = 48, INK = "#090a1c";
+  const PLANET = 90, STAR = 96, CORE = 216, GALAXY = 1408, LIFT = 16;      // drawn sizes in chart units, as in build.py
 
-  let data, W, H, all = [], ship, trail;
-  let sel = { sector: null, id: null };
-  let cam = { x: 0, y: 0, z: 1 }, home = 1;      // chart point at the centre of the free area, and zoom
+  let data, icons, C;
+  const all = [], sectors = [], ties = [], spots = [], img = {}, glyph = {};
+  let core;
+  let sel = { view: "core", sector: null, id: null };
+  let year = 0, playing = !calm.matches, last = 0;                       // year: how far round the galaxy has turned
+  const cam = { x: 0, y: 0, z: 0.5 }, want = { x: 0, y: 0, z: 0.5 };
+  let follow = null, home = 0.5;                                          // follow: function returning the point to hold in view
 
   const tag = (name, cls, parent, text) => {
     const n = document.createElement(name);
@@ -195,270 +178,391 @@
     if (parent) parent.append(n);
     return n;
   };
-  const path = (cls, d, colour, s) => {
-    const p = document.createElementNS(SVGNS, "path");
-    p.setAttribute("class", cls);
-    p.setAttribute("d", d);
-    if (colour) p.style.setProperty("--c", colour);
-    if (s != null) p.dataset.s = s;
-    $("lanes").append(p);
-    return p;
-  };
-  const sprite = (id, parent, delay = 0) => {
-    const n = tag("span", "sprite", parent);
-    n.setAttribute("aria-hidden", "true");
-    n.style.backgroundImage = `url("sprites/${id}.png")`;
-    n.style.animationDelay = `${delay}s`;
+  const iconPath = rows => rows.map((r, y) => [...r.matchAll(/#+/g)].map(m => `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`).join("")).join("");
+  const icon = (name, parent) => {
+    const NS = "http://www.w3.org/2000/svg", n = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path");
+    n.setAttribute("viewBox", "0 0 15 15"); n.setAttribute("class", "i"); n.setAttribute("aria-hidden", "true");
+    p.setAttribute("d", iconPath(icons[name])); n.append(p); parent.append(n);
     return n;
   };
-  const lane = (a, b, bend = 0.12) => {
-    const mx = (a.x + b.x) / 2 - (b.y - a.y) * bend, my = (a.y + b.y) / 2 + (b.x - a.x) * bend;
-    return `M${a.x} ${a.y}Q${mx} ${my} ${b.x} ${b.y}`;
+  const sprite = (id, parent, burn) => {
+    const n = tag("span", "sprite" + (burn ? " burn" : ""), parent);
+    n.setAttribute("aria-hidden", "true");
+    n.style.backgroundImage = `url("sprites/${id}.png")`;
+    return n;
   };
+  const load = id => new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[id] = i; ok(); }; i.onerror = no; i.src = `sprites/${id}.png`; });
+  const json = f => fetch(f).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
 
-  fetch("nav.json")
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => { data = d; build(); })
-    .catch(e => { console.error(e); $("oops").hidden = false; panel.hidden = $("bar").hidden = true; panel.style.display = $("bar").style.display = "none"; });
+  Promise.all([json("nav.json"), json("icons.json")])
+    .then(async ([d, i]) => {
+      data = d; icons = i; C = d.chart;
+      await Promise.all(["core", "galaxy", ...d.sectors.flatMap(s => ["star-" + s.id, ...s.systems.map(y => y.id)])].map(load));
+      build();
+    })
+    .catch(e => { console.error(e); $("oops").hidden = false; panel.style.display = $("bar").style.display = "none"; });
+
+  /* ---- orbits: the same formula as positions() in build.py */
+  function move() {
+    sectors.forEach((s, i) => {
+      const a = -TAU / 4 + TAU * (i / sectors.length + year);
+      s.x = C.cx + C.radius * Math.cos(a); s.y = C.cy + C.radius * C.tilt * Math.sin(a);
+      s.items.forEach((p, j) => {
+        const b = i * 0.9 + TAU * (j / s.items.length + year * C.turns);
+        p.x = s.x + s.ring * Math.cos(b); p.y = s.y + s.ring * C.ringTilt * Math.sin(b);
+      });
+    });
+  }
+
+  function spot(cls, label, o, size, dy, pick) {
+    const n = tag("div", "spot " + cls, stage), b = tag("button", "", n);
+    b.type = "button"; b.setAttribute("aria-label", label);
+    if (o.color) n.style.setProperty("--c", o.color);
+    const name = tag("span", "name", n, o.data.name);
+    name.setAttribute("aria-hidden", "true");
+    b.addEventListener("click", pick);
+    b.addEventListener("focus", () => { if (b.matches(":focus-visible") && !onScreen(o)) aim(() => o, Math.max(cam.z, home)); });
+    o.el = n;
+    spots.push({ o, n, b, name, size, dy });
+  }
 
   function build() {
-    W = data.chart.width; H = data.chart.height;
-    world.style.width = W + "px"; world.style.height = H + "px";
-    const neb = tag("img", "", world); neb.src = "sprites/nebula.png"; neb.alt = "";
-    const svg = document.createElementNS(SVGNS, "svg");
-    svg.id = "lanes"; svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("aria-hidden", "true");
-    world.append(svg);
-
-    const core = tag("button", "body core", null);
-    core.type = "button";
-    core.style.left = data.core.x + "px"; core.style.top = data.core.y - 96 + "px";
-    sprite("core", core);
-    tag("span", "name", core, data.core.name);
-    core.addEventListener("click", () => go(null, null));
-
+    core = { data: data.core, x: C.cx, y: C.cy };
     data.sectors.forEach((sec, si) => {
-      const near = sec.systems.reduce((a, b) => Math.hypot(a.x - data.core.x, a.y - data.core.y) <= Math.hypot(b.x - data.core.x, b.y - data.core.y) ? a : b);
-      path("route", lane(data.core, near), sec.color, si);
-      sec.systems.slice(1).forEach((s, i) => path("link", `M${sec.systems[i].x} ${sec.systems[i].y}L${s.x} ${s.y}`, sec.color, si));
+      const s = { data: sec, color: sec.color, si, ring: C.rings[sec.systems.length] || 142, items: [] };
+      sec.systems.forEach(y => { const p = { data: y, color: sec.color, si, sector: s, k: all.length }; s.items.push(p); all.push(p); });
+      sectors.push(s);
+      const c = tag("canvas"); c.width = c.height = 15;
+      const x = c.getContext("2d"); x.fillStyle = INK;
+      icons[sec.icon].forEach((r, j) => [...r].forEach((ch, i) => ch === "#" && x.fillRect(i, j, 1, 1)));
+      glyph[sec.id] = c;
     });
-    trail = path("trail", "M0 0");
-    world.append(core);
+    const by = id => all.find(p => p.data.id === id);
+    data.relations.forEach(r => { const a = by(r.a), b = by(r.b); if (a && b) ties.push({ a, b, why: r.why, far: a.si !== b.si }); });
+    move();
 
-    data.sectors.forEach((sec, si) => {
-      const name = tag("button", "sector", world, sec.name);
-      name.type = "button"; name.dataset.s = si;
-      name.style.cssText = `left:${sec.label[0]}px;top:${sec.label[1] - 32}px;--c:${sec.color}`;
-      name.addEventListener("click", () => go(si, null));
-      sec.systems.forEach(s => {
-        const b = tag("button", "body", world);
-        b.type = "button"; b.dataset.s = si;
-        b.style.cssText = `left:${s.x}px;top:${s.y - 39}px;--c:${sec.color}`;
-        sprite(s.id, b, -(all.length * 1.7 % 12));
-        tag("span", "name", b, s.name);
-        b.addEventListener("click", () => go(si, s.id));
-        // tabbing to a body that is off screen brings it into view
-        b.addEventListener("focus", () => { if (b.matches(":focus-visible") && !onScreen(s)) fly(s.x, s.y, cam.z); });
-        all.push({ s, si, b });
-      });
-      const t = tag("button", "", $("tabs"), sec.name);
-      t.type = "button"; t.style.setProperty("--c", sec.color); t.setAttribute("aria-pressed", "false");
-      t.addEventListener("click", () => sel.sector === si && !sel.id ? go(null, null) : go(si, null));
+    spot("core", `${core.data.name}, ${core.data.role}`, core, 92, 60, () => go("core"));
+    sectors.forEach((s, i) => {
+      spot("sector", `${s.data.name} sector`, s, 52, 14, () => go("sector", i));
+      s.items.forEach(p => spot("planet", `${p.data.name}, ${s.data.name}`, p, 62, 31, () => go("project", p.si, p.data.id)));
     });
 
-    ship = makeShip();
-    drawStars();
-    const start = location.hash.slice(1);
-    fit(false);
-    const hit = all.find(a => a.s.id === start), hs = data.sectors.findIndex(s => s.id === start);
-    if (hit) go(hit.si, hit.s.id); else go(hs < 0 ? null : hs, null);
+    const button = (parent, ic, label, colour, fn, cls) => {
+      const b = tag("button", cls, parent);
+      b.type = "button"; b.setAttribute("aria-label", label); b.title = label;
+      if (colour) b.style.setProperty("--c", colour);
+      icon(ic, b); tag("span", "", b, label);
+      b.addEventListener("click", fn);
+      return b;
+    };
+    button($("views"), "sun", "Galaxy", "", () => go("core"));
+    button($("views"), "list", "Index", "", () => go("index"));
+    sectors.forEach((s, i) => button($("tabs"), s.data.icon, s.data.name, s.color, () => go("sector", i)));
+    const play = button($("tools"), "pause", "Pause", "", () => setPlaying(!playing));
+    play.id = "play";
+    button($("tools"), "minus", "Zoom out", "", () => zoomMid(1 / 1.4), "zoom").lastChild.textContent = "Out";
+    button($("tools"), "plus", "Zoom in", "", () => zoomMid(1.4), "zoom").lastChild.textContent = "In";
+    const gh = tag("a", "", $("tools")); gh.href = "https://github.com/torinvdb"; icon("out", gh); tag("span", "", gh, "GitHub");
+    setPlaying(playing);
+
+    ship.x = C.cx + 120; ship.y = C.cy - 80;
+    size();
+    fromHash() || go("core", null, null, true);
+    Object.assign(cam, aimPoint(), { z: want.z });
+    requestAnimationFrame(tick);
+  }
+  function setPlaying(on) {
+    playing = on;
+    const b = $("play");
+    b.replaceChild(icon(on ? "pause" : "play", b), b.firstChild);
+    b.lastChild.textContent = on ? "Pause" : "Play";
+    b.setAttribute("aria-label", on ? "Pause the orbits" : "Start the orbits"); b.title = b.getAttribute("aria-label");
   }
 
   /* ---- camera */
   function free() {
     // the part of the window that the panel and the bar leave open
-    const w = innerWidth, h = innerHeight;
-    if (narrow.matches) return { x: 0, y: 0, w, h: panel.getBoundingClientRect().top || h * 0.5 };
-    return { x: 0, y: 0, w: w - panel.offsetWidth - 34, h: h - 88 };
+    if (narrow.matches) return { w: innerWidth, h: panel.getBoundingClientRect().top };
+    return { w: innerWidth - panel.offsetWidth - 34, h: innerHeight - 102 };
   }
-  function place(animate) {
-    const f = free();
-    world.classList.toggle("fly", !!animate && !reduced.matches);
-    world.style.transform = `translate(${f.x + f.w / 2 - cam.x * cam.z}px, ${f.y + f.h / 2 - cam.y * cam.z}px) scale(${cam.z})`;
-    // when the chart is small, name only the sectors, and keep those names readable
-    const far = cam.z < 0.62;
-    world.classList.toggle("far", far);
-    const grow = far ? Math.min(1.35, 0.62 / cam.z) : 1;
-    world.querySelectorAll(".sector").forEach(n => {
-      const over = Math.max(0, n.offsetLeft + n.offsetWidth * grow - (W - 14));   // keep long names on the chart
-      n.style.transform = far ? `translateX(${-over}px) scale(${grow})` : "";
-    });
-    drawStars();
-  }
-  function clampCam() {
-    cam.z = Math.max(home * 0.9, Math.min(3, cam.z));
-    cam.x = Math.max(0, Math.min(W, cam.x)); cam.y = Math.max(0, Math.min(H, cam.y));
-  }
-  function fly(x, y, z) { cam = { x, y, z }; clampCam(); place(true); }
-  function fit(animate) {
-    const f = free();
-    home = Math.min(f.w / W, f.h / H);
-    cam = { x: W / 2, y: H / 2, z: home };
-    place(animate);
-  }
-  function frame(points, max) {
-    const f = free(), pad = narrow.matches ? 74 : 110;
-    const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
-    const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad * 0.6, y1 = Math.max(...ys) + pad;
-    fly((x0 + x1) / 2, (y0 + y1) / 2, Math.min(max, f.w / (x1 - x0), f.h / (y1 - y0)));
-  }
-  function onScreen(s) {
-    const f = free(), x = f.w / 2 + (s.x - cam.x) * cam.z, y = f.h / 2 + (s.y - cam.y) * cam.z;
+  const aimPoint = () => { if (follow) { const p = follow(); want.x = p.x; want.y = p.y + (p.dy || 0); } return { x: want.x, y: want.y }; };
+  function aim(fn, z) { follow = fn; want.z = Math.max(home * 0.9, Math.min(4, z)); }
+  function onScreen(o) {
+    const f = free(), x = f.w / 2 + (o.x - cam.x) * cam.z, y = f.h / 2 + (o.y - cam.y) * cam.z;
     return x > 40 && y > 40 && x < f.w - 40 && y < f.h - 60;
+  }
+  function size() {
+    const r = Math.min(devicePixelRatio || 1, 2);
+    sky.width = innerWidth * r; sky.height = innerHeight * r;
+    const f = free();
+    home = Math.min(f.w / C.width, f.h / C.height) * (narrow.matches ? 1 : 1.03);
+  }
+  function frameUp() {
+    const f = free();
+    if (sel.view === "project") { const p = all.find(q => q.data.id === sel.id); aim(() => ({ x: p.x, y: p.y, dy: 12 }), narrow.matches ? 1.5 : 2); }
+    else if (sel.view === "sector") { const s = sectors[sel.sector], w = (s.ring + 90) * 2; aim(() => ({ x: s.x, y: s.y, dy: 14 }), Math.min(1.7, f.w / w, f.h / (w * 0.94))); }
+    else aim(() => ({ x: C.cx, y: C.height / 2 - 14 }), home);
+  }
+
+  /* ---- drawing */
+  const shipArt = (() => {
+    const rows = [
+      "......KK....", "......KoK...", ".KKK..KwwK..", ".KccKKKwwwK.", "KyKccwwwwbbK", "yyKcwwwwwbbK",
+      "yyKcwwwwwbbK", "KyKccwwwwbbK", ".KccKKKwwwK.", ".KKK..KwwK..", "......KoK...", "......KK....",
+    ], key = { K: INK, w: "#f3e4ff", c: "#8f83c4", o: "#ee7044", b: "#3dbd9d", y: "#ffb066" };
+    const c = document.createElement("canvas"); c.width = c.height = 12;
+    const x = c.getContext("2d");
+    rows.forEach((r, j) => [...r].forEach((ch, i) => { if (key[ch]) { x.fillStyle = key[ch]; x.fillRect(i, j, 1, 1); } }));
+    return c;
+  })();
+  const ship = { x: 0, y: 0, a: 0, t: 1, from: null, trail: [] };
+
+  function draw(now) {
+    const r = sky.width / innerWidth, f = free(), z = cam.z * r;
+    const ox = f.w / 2 * r - cam.x * z, oy = f.h / 2 * r - cam.y * z;
+    const X = v => v * z + ox, Y = v => v * z + oy;
+    const lit = o => sel.sector === null || o.si === sel.sector || linked.has(o);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = INK; g.fillRect(0, 0, sky.width, sky.height);
+    stars(r);
+
+    // the spiral turns with the sectors, so each arm stays behind its own sector
+    g.setTransform(z, 0, 0, z * C.tilt, X(C.cx), Y(C.cy));
+    g.rotate(TAU * year);
+    g.globalAlpha = sel.sector === null ? 1 : 0.7;
+    g.drawImage(img.galaxy, -GALAXY / 2, -GALAXY / 2, GALAXY, GALAXY);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+
+    const line = (a, b, colour, w, alpha, dash) => {
+      g.globalAlpha = alpha; g.strokeStyle = colour; g.lineWidth = Math.max(1, w * z);
+      g.setLineDash(dash ? dash.map(v => v * z) : []); g.lineDashOffset = dash ? -now / 1000 * 14 * z * (calm.matches ? 0 : 1) : 0;
+      g.beginPath(); g.moveTo(X(a.x), Y(a.y)); g.lineTo(X(b.x), Y(b.y)); g.stroke();
+    };
+    const packet = (a, b, colour, k) => {                                   // a bright pixel running along a link
+      if (calm.matches) return;
+      const u = (now / 2600 + k) % 1, p = Math.max(3 * r, 5 * z);
+      g.globalAlpha = Math.min(1, Math.sin(u * Math.PI) * 2); g.fillStyle = colour;
+      g.fillRect(X(a.x + (b.x - a.x) * u) - p / 2, Y(a.y + (b.y - a.y) * u) - p / 2, p, p);
+    };
+    sectors.forEach(s => {
+      const on = lit(s) && (sel.sector === null || s.si === sel.sector);
+      line(core, s, s.color, 3, on ? 0.6 : 0.15, [3, 11]);
+      g.setLineDash([]); g.globalAlpha = on ? 0.4 : 0.12; g.lineWidth = Math.max(1, 2 * z);
+      g.beginPath(); g.ellipse(X(s.x), Y(s.y), s.ring * z, s.ring * C.ringTilt * z, 0, 0, TAU); g.stroke();
+    });
+    ties.forEach((t, k) => {
+      const hot = sel.id ? t.a.data.id === sel.id || t.b.data.id === sel.id : false;
+      const on = hot || (!sel.id && (sel.sector === null || t.a.si === sel.sector || t.b.si === sel.sector));
+      line(t.a, t.b, hot ? "#fff5c4" : t.a.color, hot ? 3 : 2, hot ? 0.95 : on ? 0.55 : 0.1, t.far ? [7, 7] : null);
+      if (hot || (on && t.far)) packet(t.a, t.b, "#fff5c4", k * 0.37);
+    });
+
+    const strip = (id, o, w, secs, off, alpha, lift = 0) => {
+      const i = img[id], n = i.height, fr = calm.matches ? 0 : Math.floor((now / 1000 / secs + off) * FRAMES) % FRAMES, d = w * z;
+      g.globalAlpha = alpha;
+      g.drawImage(i, fr * n, 0, n, n, X(o.x) - d / 2, Y(o.y - lift) - d / 2, d, d);
+    };
+    strip("core", core, CORE, 7, 0, sel.sector === null ? 1 : 0.55);
+    sectors.forEach(s => {
+      const a = sel.sector === null || s.si === sel.sector ? 1 : 0.35;
+      strip("star-" + s.data.id, s, STAR, 7, s.si * 0.17, a, LIFT);
+      const d = 30 * z; g.drawImage(glyph[s.data.id], X(s.x) - d / 2, Y(s.y - LIFT) - d / 2, d, d);
+    });
+    all.forEach(p => strip(p.data.id, p, p.hover || p.data.id === sel.id ? PLANET * 1.14 : PLANET, 16, p.k * 0.106, lit(p) ? 1 : 0.3));
+
+    const p = all.find(q => q.data.id === sel.id);
+    if (p) {                                                                // corner ticks on the project you are visiting
+      const h = 45 * z, t = 3 * z, L = 13 * z, x = X(p.x), y = Y(p.y) - 1 * z;
+      g.globalAlpha = 1; g.fillStyle = "#fff5c4";
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+        if (sy > 0) continue;
+        g.fillRect(x + sx * h - (sx > 0 ? L : 0), y + sy * h, L, t);
+        g.fillRect(x + sx * h - (sx > 0 ? t : 0), y + sy * h, t, L);
+      }
+    }
+    // ship and its exhaust
+    ship.trail.forEach((q, i) => {
+      const w = 4 * z; g.globalAlpha = i / ship.trail.length * 0.8; g.fillStyle = i % 2 ? "#ffb066" : "#fff5c4";
+      g.fillRect(X(q.x) - w / 2, Y(q.y) - w / 2, w, w);
+    });
+    g.globalAlpha = 1;
+    const sw = 2.6 * z;
+    g.setTransform(Math.cos(ship.a) * sw, Math.sin(ship.a) * sw, -Math.sin(ship.a) * sw, Math.cos(ship.a) * sw, X(ship.x), Y(ship.y));
+    g.drawImage(shipArt, -6, -6);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+
+    // names and hit areas ride along in screen space, so text stays sharp at any zoom
+    const k = Math.round(Math.max(0.85, Math.min(1.45, cam.z < 1 ? 0.55 + cam.z * 0.5 : Math.pow(cam.z, 0.5))) * 20) / 20;
+    if (k !== draw.k) { draw.k = k; stage.style.setProperty("--k", k); }
+    const small = cam.z < (narrow.matches ? 0.62 : 0.6);
+    spots.forEach(s => {
+      const o = s.o, lift = o.items ? LIFT : 0;
+      s.n.style.transform = `translate3d(${(X(o.x) / r).toFixed(1)}px, ${(Y(o.y - lift) / r).toFixed(1)}px, 0)`;
+      const d = Math.max(24, s.size * cam.z);
+      if (s.d !== d) { s.d = d; s.b.style.width = s.b.style.height = d + "px"; }
+      const top = (s.dy + lift) * cam.z; if (s.top !== top) { s.top = top; s.name.style.top = top + "px"; }
+      s.n.classList.toggle("mute", small && !!o.sector && o.si !== sel.sector);
+      s.n.classList.toggle("dim", o !== core && (o.items ? sel.sector !== null && o.si !== sel.sector : !lit(o)));
+      s.n.classList.toggle("on", !!o.sector && o.data.id === sel.id);
+    });
+  }
+  function stars(r) {
+    const tones = ["#23264d", "#3b4075", "#8c93c4"], w = innerWidth, h = innerHeight;
+    let q = 7;
+    const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647;
+    g.globalAlpha = 1;
+    for (let i = 0, n = w * h / 4200; i < n; i++) {
+      const d = i % 3, k = 0.06 + d * 0.06, px = Math.round(2 * r);
+      const x = ((rnd() * w - cam.x * k) % w + w) % w, y = ((rnd() * h - cam.y * k) % h + h) % h;
+      g.fillStyle = tones[d]; g.fillRect(Math.round(x * r), Math.round(y * r), px, px);
+    }
+  }
+
+  function tick(now) {
+    const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now;
+    if (playing) year = (year + dt / C.year) % 1;
+    move();
+    aimPoint();
+    const e = calm.matches ? 1 : 1 - Math.exp(-dt * 4.6);
+    cam.x += (want.x - cam.x) * e; cam.y += (want.y - cam.y) * e;
+    cam.z *= Math.pow(want.z / cam.z, e);
+    sail(dt, now);
+    draw(now);
+    requestAnimationFrame(tick);
+  }
+
+  /* ---- the ship flies a curve to whatever you pick, then circles it */
+  function berth(now) {
+    const p = all.find(q => q.data.id === sel.id), s = sel.sector !== null ? sectors[sel.sector] : null;
+    const o = p || s || core, rad = p ? 58 : s ? 66 : 122, a = calm.matches ? -0.8 : now / (p ? 1500 : 3200);
+    return { x: o.x + rad * Math.cos(a), y: o.y - (s && !p ? LIFT : 0) + rad * 0.62 * Math.sin(a) };
+  }
+  function sail(dt, now) {
+    const to = berth(now), was = { x: ship.x, y: ship.y };
+    if (ship.t < 1 && !calm.matches) {
+      ship.t = Math.min(1, ship.t + dt / ship.ms);
+      const t = ship.t, k = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2, a = ship.from;
+      const mx = (a.x + to.x) / 2 - (to.y - a.y) * 0.22, my = (a.y + to.y) / 2 + (to.x - a.x) * 0.22;
+      ship.x = (1 - k) ** 2 * a.x + 2 * (1 - k) * k * mx + k * k * to.x;
+      ship.y = (1 - k) ** 2 * a.y + 2 * (1 - k) * k * my + k * k * to.y;
+      ship.trail.push({ x: was.x, y: was.y });
+    } else { ship.x = to.x; ship.y = to.y; }
+    if (ship.trail.length > 26 || (ship.t >= 1 && ship.trail.length)) ship.trail.shift();
+    const dx = ship.x - was.x, dy = ship.y - was.y;
+    if (Math.hypot(dx, dy) > 0.05) ship.a = Math.round(Math.atan2(dy, dx) / (TAU / 32)) * (TAU / 32);     // turns in steps, like a sprite
   }
 
   /* ---- picking things */
-  function go(si, id, keepHash) {
-    const changed = sel.id !== id || sel.sector !== si;
-    sel = { sector: si, id };
-    world.classList.toggle("focus", si !== null);
-    world.querySelectorAll("[data-s]").forEach(n => n.classList.toggle("lit", +n.dataset.s === si));
-    all.forEach(a => { a.b.classList.toggle("on", a.s.id === id); a.b.toggleAttribute("aria-current", a.s.id === id); });
-    [...$("tabs").children].forEach((t, i) => {
-      t.setAttribute("aria-pressed", String(i === si));
-      if (i === si) t.scrollIntoView({ block: "nearest", inline: "center" });
-    });
+  let linked = new Set();
+  function go(view, si = null, id = null, quiet) {
+    const changed = sel.view !== view || sel.sector !== si || sel.id !== id;
+    sel = { view, sector: si, id };
+    linked = new Set(id ? ties.flatMap(t => t.a.data.id === id ? [t.b] : t.b.data.id === id ? [t.a] : []) : []);
+    [...$("views").children].forEach((b, i) => b.setAttribute("aria-pressed", String(view === ["core", "index"][i])));
+    [...$("tabs").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === si)));
     render();
-    const it = all.find(a => a.s.id === id);
-    if (it) {
-      const z = narrow.matches ? 1.25 : 1.6;
-      fly(it.s.x, it.s.y + 14, z);
-      sail(it.s);
-    } else if (si !== null) {
-      const sec = data.sectors[si];
-      frame([...sec.systems.map(s => [s.x, s.y]), [sec.label[0] + 40, sec.label[1]]], 1.5);
-      sail(null);
-    } else { fit(true); sail(null); }
-    if (changed && !keepHash) {
-      const h = id || (si !== null ? data.sectors[si].id : "");
+    frameUp();
+    if (changed) { ship.from = { x: ship.x, y: ship.y }; ship.t = 0; const o = berth(last); ship.ms = Math.min(1.7, 0.7 + Math.hypot(o.x - ship.x, o.y - ship.y) / 900); }
+    if (!quiet) {
+      const h = id || (si !== null ? data.sectors[si].id : view === "index" ? "index" : "");
       history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
     }
   }
+  function fromHash() {
+    const h = location.hash.slice(1), p = all.find(a => a.data.id === h), si = data.sectors.findIndex(s => s.id === h);
+    if (p) go("project", p.si, h, true); else if (si >= 0) go("sector", si, null, true); else if (h === "index") go("index", null, null, true); else return false;
+    return true;
+  }
   function step(n) {
-    const i = all.findIndex(a => a.s.id === sel.id);
-    const j = i < 0 ? (n > 0 ? Math.max(0, all.findIndex(a => a.si === (sel.sector ?? 0))) : all.length - 1) : (i + n + all.length) % all.length;
-    go(all[j].si, all[j].s.id);
+    const i = all.findIndex(a => a.data.id === sel.id);
+    const p = i >= 0 ? all[(i + n + all.length) % all.length] : sel.sector !== null ? sectors[sel.sector].items.at(n > 0 ? 0 : -1) : all.at(n > 0 ? 0 : -1);
+    go("project", p.si, p.data.id);
   }
 
   /* ---- panel */
   function render() {
+    const hadFocus = panel.contains(document.activeElement);
     panel.replaceChildren();
     const head = tag("header", "", panel), box = tag("div", "scroll", panel);
+    const s = sel.sector === null ? null : sectors[sel.sector], p = all.find(a => a.data.id === sel.id);
+    panel.style.setProperty("--c", s ? s.color : "var(--gold)");
+    const meta = y => [y.kind, y.year].filter(Boolean).join(", ");
     const linksOf = list => {
       const row = tag("div", "links", box);
       list.forEach(l => {
         const a = tag("a", "", row, l.label);
-        a.href = l.url;
-        if (!l.url.startsWith("https://github.com/torinvdb")) { a.target = "_blank"; a.rel = "noopener"; }
+        a.href = l.url; icon("out", a);
+        if (l.url !== "https://github.com/torinvdb") { a.target = "_blank"; a.rel = "noopener"; }
       });
     };
-    const sec = sel.sector === null ? null : data.sectors[sel.sector];
-    panel.style.setProperty("--c", sec ? sec.color : "var(--gold)");
-    const it = all.find(a => a.s.id === sel.id);
-    if (it) {
-      sprite(it.s.id, head);
-      const crumb = tag("button", "crumb", box, sec.name);
-      crumb.type = "button"; crumb.addEventListener("click", () => go(sel.sector, null));
-      tag("h2", "", box, it.s.name);
-      tag("p", "kind", box, [it.s.kind, it.s.year].filter(Boolean).join(", "));
-      tag("p", "text", box, it.s.text);
-      it.s.links.length ? linksOf(it.s.links) : tag("p", "none", box, "No public write-up for this one.");
-    } else if (sec) {
-      sprite(sec.systems[0].id, head);
-      tag("h2", "", box, sec.name);
-      tag("p", "kind", box, `${sec.systems.length} projects`);
+    const roster = (items, note) => {
       const ul = tag("ul", "roster", box);
-      sec.systems.forEach((s, i) => {
+      items.forEach(q => {
         const b = tag("button", "", tag("li", "", ul));
-        b.type = "button";
-        sprite(s.id, b, -i);
-        const t = tag("span", "", b, s.name);
-        tag("small", "", t, [s.kind, s.year].filter(Boolean).join(", "));
-        b.addEventListener("click", () => go(sel.sector, s.id));
+        b.type = "button"; sprite(q.data.id, b);
+        tag("small", "", tag("span", "", b, q.data.name), note(q));
+        b.addEventListener("click", () => go("project", q.si, q.data.id));
+      });
+    };
+    const title = (level, text) => { const h = tag(level, "", box, text); h.tabIndex = -1; h.style.outline = "none"; if (hadFocus) h.focus({ preventScroll: true }); };
+    if (p) {
+      sprite(p.data.id, head);
+      const crumb = tag("button", "crumb", box); crumb.type = "button"; icon(s.data.icon, crumb); crumb.append(s.data.name);
+      crumb.addEventListener("click", () => go("sector", p.si));
+      title("h2", p.data.name);
+      tag("p", "kind", box, meta(p.data));
+      tag("p", "text", box, p.data.text);
+      p.data.links.length ? linksOf(p.data.links) : tag("p", "none", box, "No public write-up for this one.");
+      const mine = ties.filter(t => t.a === p || t.b === p);
+      if (mine.length) {
+        const h = tag("h3", "", box); icon("chain", h); h.append("Connects to");
+        roster(mine.map(t => t.a === p ? t.b : t.a), q => mine.find(t => t.a === q || t.b === q).why);
+      }
+    } else if (s) {
+      sprite("star-" + s.data.id, head, true);
+      title("h2", s.data.name);
+      tag("p", "kind", box, `${s.items.length} projects`);
+      roster(s.items, q => meta(q.data));
+    } else if (sel.view === "index") {
+      sprite("core", head, true);
+      title("h2", "Index");
+      tag("p", "kind", box, `${all.length} projects in ${sectors.length} sectors`);
+      sectors.forEach(q => {
+        const h = tag("h3", "", box); h.style.setProperty("--c", q.color);
+        const b = tag("button", "", h); b.type = "button"; icon(q.data.icon, b); b.append(q.data.name);
+        b.addEventListener("click", () => go("sector", q.si));
+        roster(q.items, y => meta(y.data));
       });
     } else {
-      sprite("core", head).style.animationDuration = "4.8s";
-      tag("h1", "", box, data.core.name);
-      tag("p", "kind", box, data.core.role);
-      tag("p", "text", box, data.core.summary);
-      tag("p", "text", box, `Each planet is a project, ${all.length} in all. Pick one to fly there, or drag and zoom to look around.`);
-      linksOf(data.core.links);
+      sprite("core", head, true);
+      title("h1", core.data.name);
+      tag("p", "kind", box, core.data.role);
+      tag("p", "text", box, core.data.summary);
+      tag("p", "text", box, `Every planet is a project, ${all.length} in all, and the lines between them show how the work connects. Pick one to fly there.`);
+      linksOf(core.data.links);
     }
     const nav = tag("div", "step", panel);
-    [["Previous", -1], ["Next", 1]].forEach(([t, n]) => {
-      const b = tag("button", "", nav, t); b.type = "button"; b.addEventListener("click", () => step(n));
-    });
-  }
-
-  /* ---- the ship: flies a curve to whatever you pick, then idles beside it */
-  function makeShip() {
-    const rows = [
-      "......KK....", "......KoK...", ".KKK..KwwK..", ".KccKKKwwwK.", "KyKccwwwwbbK", "yyKcwwwwwbbK",
-      "yyKcwwwwwbbK", "KyKccwwwwbbK", ".KccKKKwwwK.", ".KKK..KwwK..", "......KoK...", "......KK....",
-    ];
-    const key = { K: "#090a1c", w: "#f3e4ff", c: "#8f83c4", o: "#ee7044", b: "#3dbd9d", y: "#ffb066" };
-    const c = tag("canvas", "", world); c.id = "ship"; c.width = c.height = 12; c.setAttribute("aria-hidden", "true");
-    const g = c.getContext("2d");
-    rows.forEach((r, y) => [...r].forEach((ch, x) => { if (key[ch]) { g.fillStyle = key[ch]; g.fillRect(x, y, 1, 1); } }));
-    const s = { el: c, x: data.core.x + 108, y: data.core.y - 62, a: -0.5, raf: 0 };
-    pose(s);
-    return s;
-  }
-  function pose(s) { s.el.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${s.a}rad)`; }
-  function sail(to) {
-    const end = to ? { x: to.x + 62, y: to.y - 44 } : { x: data.core.x + 108, y: data.core.y - 62 };
-    cancelAnimationFrame(ship.raf);
-    const from = { x: ship.x, y: ship.y }, dist = Math.hypot(end.x - from.x, end.y - from.y);
-    if (dist < 2) return;
-    trail.setAttribute("d", lane(from, end, 0.18));
-    if (reduced.matches) { ship.x = end.x; ship.y = end.y; ship.a = -0.5; pose(ship); return; }
-    trail.classList.add("on");
-    const len = trail.getTotalLength(), t0 = performance.now(), ms = Math.min(1500, 650 + dist * 0.9);
-    const tick = now => {
-      const t = Math.min(1, (now - t0) / ms), e = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
-      const p = trail.getPointAtLength(len * e), q = trail.getPointAtLength(Math.min(len, len * e + 2)), r = trail.getPointAtLength(Math.max(0, len * e - 2));
-      ship.x = p.x; ship.y = p.y; ship.a = Math.atan2(q.y - r.y, q.x - r.x);
-      pose(ship);
-      if (t < 1) ship.raf = requestAnimationFrame(tick); else trail.classList.remove("on");
-    };
-    ship.raf = requestAnimationFrame(tick);
-  }
-
-  /* ---- star field behind the chart, shifting a little with the camera */
-  function drawStars() {
-    const c = $("stars"), w = Math.ceil(innerWidth / 2), h = Math.ceil(innerHeight / 2);
-    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    const g = c.getContext("2d");
-    g.clearRect(0, 0, w, h);
-    const tones = ["#23264d", "#3b4075", "#8c93c4"];
-    let r = 7;
-    const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
-    for (let i = 0, n = w * h / 1100; i < n; i++) {
-      const d = i % 3, k = 0.03 + d * 0.03;
-      const x = ((rnd() * w - cam.x * k) % w + w) % w, y = ((rnd() * h - cam.y * k) % h + h) % h;
-      g.fillStyle = tones[d];
-      g.fillRect(x | 0, y | 0, 1, 1);
-    }
+    const back = tag("button", "", nav), next = tag("button", "", nav);
+    back.type = next.type = "button";
+    icon("back", back); back.append("Previous"); next.append("Next"); icon("next", next);
+    back.addEventListener("click", () => step(-1)); next.addEventListener("click", () => step(1));
   }
 
   /* ---- drag, pinch, wheel, keys */
   const touches = new Map();
   let moved = 0, pinch = 0;
-  function zoomAt(px, py, factor, animate) {
-    const f = free(), wx = cam.x + (px - f.w / 2) / cam.z, wy = cam.y + (py - f.h / 2) / cam.z;
-    const z = Math.max(home * 0.9, Math.min(3, cam.z * factor));
-    cam = { x: wx - (px - f.w / 2) / z, y: wy - (py - f.h / 2) / z, z };
-    clampCam(); place(animate);
+  function zoomAt(px, py, factor, now) {
+    const f = free(), from = now ? cam : want;
+    if (!now) aimPoint();
+    const wx = from.x + (px - f.w / 2) / from.z, wy = from.y + (py - f.h / 2) / from.z;
+    const z = Math.max(home * 0.8, Math.min(4, from.z * factor));
+    follow = null;
+    want.x = clamp(wx - (px - f.w / 2) / z, C.width); want.y = clamp(wy - (py - f.h / 2) / z, C.height); want.z = z;
+    if (now) Object.assign(cam, want);
   }
+  function zoomMid(k) { aimPoint(); want.z = Math.max(home * 0.8, Math.min(4, want.z * k)); }      // keeps following
+  const clamp = (v, m) => Math.max(0, Math.min(m, v));
   stage.addEventListener("pointerdown", e => {
     if (e.button) return;
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -473,12 +577,12 @@
     moved += Math.abs(dx) + Math.abs(dy);
     if (touches.size === 2) {
       const [a, b] = [...touches.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinch) zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, d / pinch);
+      if (pinch) zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, d / pinch, true);
       pinch = d;
     } else if (moved > 6) {
       stage.classList.add("dragging");
-      cam.x -= dx / cam.z; cam.y -= dy / cam.z;
-      clampCam(); place(false);
+      follow = null;
+      want.x = cam.x = clamp(cam.x - dx / cam.z, C.width); want.y = cam.y = clamp(cam.y - dy / cam.z, C.height); want.z = cam.z;
     }
   });
   const lift = e => { touches.delete(e.pointerId); pinch = 0; if (!touches.size) stage.classList.remove("dragging"); };
@@ -492,20 +596,15 @@
   }, { passive: false });
   // the browser may scroll the stage to reach a focused button; the camera handles that instead
   stage.addEventListener("scroll", () => { stage.scrollLeft = stage.scrollTop = 0; });
-  $("in").addEventListener("click", () => { const f = free(); zoomAt(f.w / 2, f.h / 2, 1.4, true); });
-  $("out").addEventListener("click", () => { const f = free(); zoomAt(f.w / 2, f.h / 2, 1 / 1.4, true); });
+  stage.addEventListener("pointerover", e => { const n = e.target.closest?.(".spot"); all.forEach(p => { p.hover = p.el === n; }); });
   addEventListener("keydown", e => {
-    if (!data || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === "Escape") sel.id ? go(sel.sector, null) : go(null, null);
+    if (!C || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "Escape") sel.id ? go("sector", sel.sector) : go("core");
     else if (e.key === "ArrowRight") step(1);
     else if (e.key === "ArrowLeft") step(-1);
   });
-  addEventListener("hashchange", () => {
-    if (!data) return;
-    const h = location.hash.slice(1), hit = all.find(a => a.s.id === h), si = data.sectors.findIndex(s => s.id === h);
-    hit ? go(hit.si, hit.s.id, true) : go(si < 0 ? null : si, null, true);
-  });
-  addEventListener("resize", () => { if (data) { const f = free(); home = Math.min(f.w / W, f.h / H); go(sel.sector, sel.id, true); } });
+  addEventListener("hashchange", () => { if (core) fromHash() || go("core", null, null, true); });
+  addEventListener("resize", () => { if (core) { size(); if (follow) frameUp(); } });
 })();
 </script>
 </body>
