@@ -21,15 +21,14 @@ Security engineer at [ControlPlane](https://control-plane.io). I work on agentic
 - **Operator** (Computer-using agent, 2025): [System card](https://openai.com/index/operator-system-card/), [Case study](https://control-plane.io/case-studies/openai-red-teaming/)
 - **Deep Research** (Research agent, 2025): [System card](https://openai.com/index/deep-research-system-card/), [Case study](https://control-plane.io/case-studies/openai-red-teaming/)
 - **o3-mini** (Reasoning model, 2025): [System card](https://openai.com/index/o3-mini-system-card/), [Case study](https://control-plane.io/case-studies/openai-red-teaming/)
-- **AI red teaming 1** (Blog post): [Read it](https://control-plane.io/posts/ai-red-teaming-wild-west-part-1/)
-- **AI red teaming 2** (Blog post): [Read it](https://control-plane.io/posts/ai-red-teaming-wild-west-part-2/)
+- **AI red teaming research** (Two-part blog series): [Part 1](https://control-plane.io/posts/ai-red-teaming-wild-west-part-1/), [Part 2](https://control-plane.io/posts/ai-red-teaming-wild-west-part-2/)
+- **A Game of Ethics** (Open source eval harness, 2026): [Repository](https://github.com/torinvdb/a-game-of-ethics)
 - **FINOS AI Governance Framework** (Industry framework): [Framework](https://air-governance-framework.finos.org/)
 
 ### Agentic AI engineering
 
 - **Agent runtime** (Platform engineering): Build and operate the runtime AI agents execute on at financial services clients: sandboxed execution, scoped identities and tool permissions, and the SRE work that keeps agent workloads observable and recoverable on Kubernetes.
 - **AI Security training** (Course author and lead trainer, 2026): Author and lead ControlPlane's AI Security training. The agent sandboxing content was built with Docker, who sponsored the 2026 North America roadshow, starting in Toronto and New York.
-- **A Game of Ethics** (Open source eval harness, 2026): [Repository](https://github.com/torinvdb/a-game-of-ethics)
 - **DynastAI** (GRPO demo): [Repository](https://github.com/torinvdb/DynastAI-Demo)
 
 ### Cloud native security
@@ -41,7 +40,6 @@ Security engineer at [ControlPlane](https://control-plane.io). I work on agentic
 
 ### Zero Trust
 
-- **SPIFFE and SPIRE** (Linux Foundation course, LFS482): [Course](https://training.linuxfoundation.org/training/zero-trust-security-with-spiffe-and-spire-lfs482/), [Case study](https://control-plane.io/case-studies/linuxfoundation-zero-trust-courseware/)
-- **Intro to Zero Trust** (Linux Foundation course, LFS183): [Case study](https://control-plane.io/case-studies/linuxfoundation-zero-trust-courseware/)
+- **Zero Trust training** (Linux Foundation courses, LFS482 and LFS183): [SPIFFE/SPIRE course](https://training.linuxfoundation.org/training/zero-trust-security-with-spiffe-and-spire-lfs482/), [Case study](https://control-plane.io/case-studies/linuxfoundation-zero-trust-courseware/)
 - **High assurance at NIST** (Conference write-up, 2023): [Read it](https://control-plane.io/posts/cp-at-nist-con-2023/)
 <!-- nav:end -->

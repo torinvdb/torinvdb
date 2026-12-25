@@ -8,7 +8,8 @@
     "tilt": 0.89,
     "ringTilt": 0.88,
     "rings": {
-      "3": 146,
+      "2": 150,
+      "3": 152,
       "4": 156,
       "7": 180
     },
@@ -111,26 +112,31 @@
           ]
         },
         {
-          "id": "wildwest1",
-          "name": "AI red teaming 1",
-          "kind": "Blog post",
-          "text": "Out on the GenAI Wild West, Part I: Red Team Redemption. On foundation model red teaming.",
+          "id": "redteaming",
+          "name": "AI red teaming research",
+          "kind": "Two-part blog series",
+          "text": "Out on the GenAI Wild West: Red Team Redemption, on foundation model red teaming, and its sequel, The Long Arm of the Law.",
           "links": [
             {
-              "label": "Read it",
+              "label": "Part 1",
               "url": "https://control-plane.io/posts/ai-red-teaming-wild-west-part-1/"
+            },
+            {
+              "label": "Part 2",
+              "url": "https://control-plane.io/posts/ai-red-teaming-wild-west-part-2/"
             }
           ]
         },
         {
-          "id": "wildwest2",
-          "name": "AI red teaming 2",
-          "kind": "Blog post",
-          "text": "Out on the GenAI Wild West, Part II: The Long Arm of the Law. The second part of the series.",
+          "id": "ethics",
+          "name": "A Game of Ethics",
+          "year": "2026",
+          "kind": "Open source eval harness",
+          "text": "Branching-scenario ethics evals for LLM agents. Co-founded it and presented it at KubeCon NA 2026 (Cloud Native AI + Inference Day).",
           "links": [
             {
-              "label": "Read it",
-              "url": "https://control-plane.io/posts/ai-red-teaming-wild-west-part-2/"
+              "label": "Repository",
+              "url": "https://github.com/torinvdb/a-game-of-ethics"
             }
           ]
         },
@@ -169,19 +175,6 @@
           "kind": "Course author and lead trainer",
           "text": "Author and lead ControlPlane's AI Security training. The agent sandboxing content was built with Docker, who sponsored the 2026 North America roadshow, starting in Toronto and New York.",
           "links": []
-        },
-        {
-          "id": "ethics",
-          "name": "A Game of Ethics",
-          "year": "2026",
-          "kind": "Open source eval harness",
-          "text": "Branching-scenario ethics evals for LLM agents. Co-founded it and presented it at KubeCon NA 2026 (Cloud Native AI + Inference Day).",
-          "links": [
-            {
-              "label": "Repository",
-              "url": "https://github.com/torinvdb/a-game-of-ethics"
-            }
-          ]
         },
         {
           "id": "dynastai",
@@ -272,27 +265,15 @@
       "star": "moss",
       "systems": [
         {
-          "id": "lfs482",
-          "name": "SPIFFE and SPIRE",
-          "kind": "Linux Foundation course, LFS482",
-          "text": "Courseware on building Zero Trust networks with SPIFFE/SPIRE, Envoy, OPA, OIDC and Kubernetes, with hands-on labs and threat-driven analysis of each design.",
+          "id": "zerotrust-training",
+          "name": "Zero Trust training",
+          "kind": "Linux Foundation courses, LFS482 and LFS183",
+          "text": "Courseware on building Zero Trust networks with SPIFFE/SPIRE, Envoy, OPA, OIDC and Kubernetes, with hands-on labs and threat-driven analysis of each design, plus the introductory Zero Trust course that goes with it.",
           "links": [
             {
-              "label": "Course",
+              "label": "SPIFFE/SPIRE course",
               "url": "https://training.linuxfoundation.org/training/zero-trust-security-with-spiffe-and-spire-lfs482/"
             },
-            {
-              "label": "Case study",
-              "url": "https://control-plane.io/case-studies/linuxfoundation-zero-trust-courseware/"
-            }
-          ]
-        },
-        {
-          "id": "lfs183",
-          "name": "Intro to Zero Trust",
-          "kind": "Linux Foundation course, LFS183",
-          "text": "The introductory Zero Trust course for the Linux Foundation, companion to LFS482.",
-          "links": [
             {
               "label": "Case study",
               "url": "https://control-plane.io/case-studies/linuxfoundation-zero-trust-courseware/"
@@ -333,13 +314,8 @@
     },
     {
       "a": "gpt4o",
-      "b": "wildwest1",
+      "b": "redteaming",
       "why": "On red teaming foundation models"
-    },
-    {
-      "a": "wildwest1",
-      "b": "wildwest2",
-      "why": "Two parts of one series"
     },
     {
       "a": "operator",
@@ -378,16 +354,11 @@
     },
     {
       "a": "envoy",
-      "b": "lfs482",
+      "b": "zerotrust-training",
       "why": "Envoy"
     },
     {
-      "a": "lfs482",
-      "b": "lfs183",
-      "why": "Companion courses"
-    },
-    {
-      "a": "lfs183",
+      "a": "zerotrust-training",
       "b": "nist",
       "why": "Zero Trust"
     }
