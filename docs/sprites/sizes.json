@@ -1,0 +1,66 @@
+{
+ "gpt4o": {
+  "r": 26,
+  "night": "26"
+ },
+ "operator": {
+  "r": 20,
+  "night": "20"
+ },
+ "deepresearch": {
+  "r": 23,
+  "night": "23"
+ },
+ "o3mini": {
+  "r": 15,
+  "night": "15"
+ },
+ "redteaming": {
+  "r": 19,
+  "night": "19"
+ },
+ "ethics": {
+  "r": 19,
+  "night": "19"
+ },
+ "finosgov": {
+  "r": 20,
+  "night": "20"
+ },
+ "training": {
+  "r": 20,
+  "night": "20"
+ },
+ "runtime": {
+  "r": 25,
+  "night": "25"
+ },
+ "dynastai": {
+  "r": 20,
+  "night": "20"
+ },
+ "argotm": {
+  "r": 26,
+  "night": "26"
+ },
+ "argorce": {
+  "r": 20,
+  "night": "20b"
+ },
+ "envoy": {
+  "r": 20,
+  "night": "20"
+ },
+ "eks": {
+  "r": 20,
+  "night": "20"
+ },
+ "spiffe": {
+  "r": 24,
+  "night": "24"
+ },
+ "nist": {
+  "r": 18,
+  "night": "18"
+ }
+}

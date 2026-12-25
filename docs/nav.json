@@ -3,15 +3,18 @@
     "width": 1260,
     "height": 1150,
     "cx": 630,
-    "cy": 552,
-    "radius": 362,
+    "cy": 556,
+    "radius": 355,
     "tilt": 0.89,
     "ringTilt": 0.88,
     "rings": {
-      "2": 150,
-      "3": 152,
-      "4": 156,
-      "7": 180
+      "few": [
+        160
+      ],
+      "many": [
+        208,
+        160
+      ]
     },
     "year": 240,
     "turns": 4
@@ -151,13 +154,21 @@
               "url": "https://air-governance-framework.finos.org/"
             }
           ]
+        },
+        {
+          "id": "training",
+          "name": "AI Security training",
+          "year": "2026",
+          "kind": "Course author and lead trainer",
+          "text": "Author and lead ControlPlane's AI Security training. The agent sandboxing content was built with Docker, who sponsored the 2026 North America roadshow, starting in Toronto and New York.",
+          "links": []
         }
       ]
     },
     {
       "id": "agentic",
       "name": "Agentic AI engineering",
-      "color": "#45d6bd",
+      "color": "#4fe0ae",
       "icon": "robot",
       "star": "teal",
       "systems": [
@@ -166,14 +177,6 @@
           "name": "Agent runtime",
           "kind": "Platform engineering",
           "text": "Build and operate the runtime AI agents execute on at financial services clients: sandboxed execution, scoped identities and tool permissions, and the SRE work that keeps agent workloads observable and recoverable on Kubernetes.",
-          "links": []
-        },
-        {
-          "id": "training",
-          "name": "AI Security training",
-          "year": "2026",
-          "kind": "Course author and lead trainer",
-          "text": "Author and lead ControlPlane's AI Security training. The agent sandboxing content was built with Docker, who sponsored the 2026 North America roadshow, starting in Toronto and New York.",
           "links": []
         },
         {
@@ -197,22 +200,6 @@
       "icon": "cloud",
       "star": "sky",
       "systems": [
-        {
-          "id": "envoy",
-          "name": "Envoy Gateway threat model",
-          "kind": "CNCF end user threat model",
-          "text": "Built a multi-tenant cluster with Envoy Gateway implementing the Gateway API, threat modeled it from the end user's deployment, and worked with the maintainers to push fixes upstream.",
-          "links": [
-            {
-              "label": "Threat model",
-              "url": "https://gateway.envoyproxy.io/docs/tasks/security/threat-model/"
-            },
-            {
-              "label": "Blog post",
-              "url": "https://control-plane.io/posts/envoy-gateway-threat-model/"
-            }
-          ]
-        },
         {
           "id": "argotm",
           "name": "Argo CD threat model",
@@ -244,6 +231,22 @@
           ]
         },
         {
+          "id": "envoy",
+          "name": "Envoy Gateway threat model",
+          "kind": "CNCF end user threat model",
+          "text": "Built a multi-tenant cluster with Envoy Gateway implementing the Gateway API, threat modeled it from the end user's deployment, and worked with the maintainers to push fixes upstream.",
+          "links": [
+            {
+              "label": "Threat model",
+              "url": "https://gateway.envoyproxy.io/docs/tasks/security/threat-model/"
+            },
+            {
+              "label": "Blog post",
+              "url": "https://control-plane.io/posts/envoy-gateway-threat-model/"
+            }
+          ]
+        },
+        {
           "id": "eks",
           "name": "EKS at Citi",
           "kind": "Security architecture",
@@ -254,19 +257,10 @@
               "url": "https://control-plane.io/case-studies/citigroup-security-architecture-and-engineering-for-eks/"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "zerotrust",
-      "name": "Zero Trust",
-      "color": "#a5d85a",
-      "icon": "shield",
-      "star": "moss",
-      "systems": [
+        },
         {
-          "id": "zerotrust-training",
-          "name": "Zero Trust training",
+          "id": "spiffe",
+          "name": "Zero Trust with SPIFFE and SPIRE",
           "kind": "Linux Foundation courses, LFS482 and LFS183",
           "text": "Courseware on building Zero Trust networks with SPIFFE/SPIRE, Envoy, OPA, OIDC and Kubernetes, with hands-on labs and threat-driven analysis of each design, plus the introductory Zero Trust course that goes with it.",
           "links": [
@@ -354,11 +348,11 @@
     },
     {
       "a": "envoy",
-      "b": "zerotrust-training",
+      "b": "spiffe",
       "why": "Envoy"
     },
     {
-      "a": "zerotrust-training",
+      "a": "spiffe",
       "b": "nist",
       "why": "Zero Trust"
     }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Torin's star chart</title>
-<meta name="description" content="Torin's security work as a turning galaxy: four sectors, a planet for every project, and links that show how they connect.">
+<meta name="description" content="Torin's security work as a turning galaxy: three sectors, a planet for every project, and links that show how they connect.">
 <meta name="theme-color" content="#090a1c">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23e5ab42' d='M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z'/%3E%3Cpath fill='%23fff5c4' d='M2 2h3v2H2z'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/Jersey10.woff2" as="font" type="font/woff2" crossorigin>
@@ -51,21 +51,27 @@
   .spot.mute .name { opacity: 0; }
   .spot button:hover + .name { opacity: 1; }
 
-  .sprite { display: block; background-size: 4800% 100%; image-rendering: pixelated; animation: spin 16s steps(48, jump-none) infinite; }
-  .sprite.burn { animation-duration: 7s; }
-  @keyframes spin { from { background-position: 0 0; } to { background-position: 100% 0; } }
+  /* planets carry two layers: a fixed frame of night, lit from the upper left, over the turning strip */
+  .sprite { display: block; background-size: 4800% 100%; background-position: var(--lit) 0, 0 0; image-rendering: pixelated; animation: spin 16s steps(48, jump-none) infinite; --lit: calc(600% / 47); }
+  .sprite.burn { background-position: 0 0; animation: burn 7s steps(48, jump-none) infinite; }
+  @keyframes spin { from { background-position: var(--lit) 0, 0 0; } to { background-position: var(--lit) 0, 100% 0; } }
+  @keyframes burn { from { background-position: 0 0; } to { background-position: 100% 0; } }
   .i { width: 15px; height: 15px; flex: none; fill: currentColor; shape-rendering: crispEdges; }
 
   /* ---- chrome */
-  .deck { background: var(--deck); box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--edge), 0 18px 40px 4px rgba(3, 3, 14, .65); }
+  /* stepped corners: four offset shadows leave the corner pixels out */
+  .deck { background: var(--deck); box-shadow: 4px 0 var(--edge), -4px 0 var(--edge), 0 4px var(--edge), 0 -4px var(--edge), 0 22px 44px 6px rgba(3, 3, 14, .7); }
   #panel {
     position: fixed; right: 22px; top: 22px; bottom: 112px; width: var(--panel);
     display: flex; flex-direction: column; overflow: hidden;
   }
-  #panel header { position: relative; flex: none; height: 204px; background: var(--ink) url("sprites/galaxy.png") 50% 38%/1280px; image-rendering: pixelated; overflow: hidden; }
+  #panel header { position: relative; flex: none; height: 212px; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 26%, transparent), transparent) 50% 50%/420px 300px no-repeat, var(--ink) url("sprites/galaxy.png") var(--at, 50% 50%)/1408px; image-rendering: pixelated; overflow: hidden; }
   #panel header::after { content: ""; position: absolute; inset: auto 0 0; height: 4px; background: var(--c); }
-  #panel header .sprite { position: absolute; left: 50%; top: 50%; width: 192px; height: 192px; margin: -98px -96px; }
+  #panel header .sprite { position: absolute; left: 50%; top: 50%; width: 240px; height: 240px; margin: -122px -120px; }
+  #panel header .sprite.burn { width: 264px; height: 264px; margin: -134px -132px; }
   #panel .scroll { flex: 1; overflow-y: auto; padding: 20px 24px 24px; scrollbar-color: var(--edge) transparent; }
+  .where { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .where small { flex: none; font: 1.2rem/1 var(--pixel); color: var(--soft); }
   .crumb { display: inline-flex; align-items: center; gap: 8px; color: var(--c); font: 1.4rem/1 var(--pixel); }
   .crumb:hover { color: var(--sun); }
   #panel h1, #panel h2 { margin: 6px 0 4px; font: 400 2.6rem/.92 var(--pixel); color: var(--sun); text-wrap: balance; }
@@ -74,34 +80,52 @@
   #panel h3 button:hover { color: var(--sun); }
   .kind { margin: 0 0 14px; color: var(--soft); }
   #panel p.text { margin: 0 0 20px; }
-  .links { display: flex; flex-wrap: wrap; gap: 12px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 -4px; }
   .links a {
-    display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px 8px; font-weight: 600; text-decoration: none; color: var(--ink); background: var(--c);
-    box-shadow: inset 0 -4px 0 rgba(9, 10, 28, .28);
+    display: inline-flex; align-items: center; gap: 9px; margin: 4px; padding: 4px 11px 6px; font-weight: 600; text-decoration: none; color: var(--ink); background: var(--c); --c2: var(--c);
+    box-shadow: inset 0 -4px 0 rgba(9, 10, 28, .28), 4px 0 var(--c2), -4px 0 var(--c2), 0 4px var(--c2), 0 -4px var(--c2);
   }
-  .links a:hover { background: var(--sun); }
-  .links a:active { box-shadow: inset 0 4px 0 rgba(9, 10, 28, .28); }
+  .links a:hover { background: var(--sun); --c2: var(--sun); }
+  .links a:active { translate: 0 3px; }
   .none { margin: 0; color: var(--soft); }
   .roster { list-style: none; margin: 0 -8px; padding: 0; }
-  .roster button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 5px 8px; text-align: left; font-weight: 600; line-height: 1.35; }
+  .roster button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 5px 8px; text-align: left; font-weight: 600; line-height: 1.35; }
   .roster button:hover { background: var(--deck-hi); color: var(--sun); }
-  .roster .sprite { flex: none; width: 52px; height: 52px; }
+  .roster .sprite { flex: none; width: 80px; height: 80px; margin: -12px -8px; }
   .roster small { display: block; font-size: .875rem; font-weight: 400; color: var(--soft); }
-  .step { flex: none; display: flex; border-top: 2px solid var(--edge); }
-  .step button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 11px 0 12px; font: 1.5rem/1 var(--pixel); color: var(--soft); }
-  .step button + button { border-left: 2px solid var(--edge); }
-  .step button:hover { background: var(--deck-hi); color: var(--sun); }
+  /* the three systems on the opening panel */
+  .worlds { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 16px; }
+  .worlds button { position: relative; display: block; width: 100%; padding: 10px 12px 8px 72px; text-align: left; background: var(--deck-hi); box-shadow: 4px 0 var(--deck-hi), -4px 0 var(--deck-hi), 0 4px var(--deck-hi), 0 -4px var(--deck-hi); }
+  .worlds button:hover { --deck-hi: #2a2e5c; }
+  .worlds .burn { position: absolute; left: -14px; top: 50%; width: 88px; height: 88px; margin-top: -44px; }
+  .worlds b { display: block; font: 400 1.6rem/1 var(--pixel); color: var(--c); }
+  .worlds small { display: block; font-size: .875rem; line-height: 1.5; color: var(--soft); }
+  .worlds .row { display: flex; margin: 2px 0 0 -7px; }
+  .worlds .row .sprite { flex: 0 1 40px; width: 40px; height: 40px; margin-right: -9px; }
+  .step { flex: none; display: flex; border-top: 4px solid var(--edge); }
+  .step button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 9px 14px 11px; text-align: left; color: var(--soft); }
+  .step button + button { border-left: 4px solid var(--edge); text-align: right; justify-content: flex-end; }
+  .step span { min-width: 0; font-size: .875rem; line-height: 1.3; }
+  .step b { display: block; font: 400 1.3rem/1.1 var(--pixel); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .step button:hover { background: var(--deck-hi); }
+  .step button:hover b { color: var(--sun); }
 
   /* ---- bottom bar: where you are, where you can go, how the chart moves */
   #bar { position: fixed; left: 22px; right: 22px; bottom: 22px; height: 68px; display: flex; }
   #bar .group { display: flex; }
-  #bar .group + .group { border-left: 2px solid var(--edge); }
+  #bar .group + .group { border-left: 4px solid var(--edge); }
   #bar .tabs { flex: 1; min-width: 0; justify-content: space-between; }
   #bar button, #bar a {
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
     min-width: 60px; padding: 0 12px; color: var(--soft); font: 1.2rem/1 var(--pixel); white-space: nowrap; text-decoration: none;
   }
-  #bar .tabs button { flex: 1 1 auto; }
+  #bar .tabs button { flex: 1 1 auto; flex-direction: row; gap: 14px; font-size: 1.5rem; }
+  #bar .tabs button > span { display: grid; gap: 7px; justify-items: start; }
+  /* one pip for each project; the lit one is where you are */
+  .pips { display: flex; gap: 4px; }
+  .pips i { width: 12px; height: 4px; background: var(--c); opacity: .45; }
+  #bar [aria-pressed="true"] .pips i { background: var(--ink); opacity: .35; }
+  #bar .pips i.on { opacity: 1; }
   #bar .i { width: 30px; height: 30px; transition: transform .16s steps(3); }
   #bar .tabs .i { color: var(--c); }
   #bar button:hover, #bar a:hover { color: var(--sun); background: var(--deck-hi); }
@@ -109,18 +133,19 @@
   #bar [aria-pressed="true"], #bar [aria-pressed="true"]:hover { color: var(--ink); background: var(--c); }
   #bar .tabs [aria-pressed="true"] .i { color: var(--ink); }
   /* a small notch points from the active tab up to the chart */
-  #bar [aria-pressed="true"]::before { content: ""; position: absolute; left: 50%; top: -12px; width: 12px; height: 8px; margin-left: -6px; background: linear-gradient(var(--c) 0 0) 50% 0/4px 4px no-repeat, linear-gradient(var(--c) 0 0) 0 100%/12px 4px no-repeat; }
+  #bar [aria-pressed="true"]::before { content: ""; position: absolute; left: 50%; top: -14px; width: 12px; height: 8px; margin-left: -6px; background: linear-gradient(var(--c) 0 0) 50% 0/4px 4px no-repeat, linear-gradient(var(--c) 0 0) 0 100%/12px 4px no-repeat; }
   #bar .tools button, #bar .tools a { min-width: 52px; padding: 0 8px; }
   #bar .tools .i { width: 30px; height: 30px; }
   #bar :focus-visible { outline-offset: -4px; }
 
-  @media (max-width: 1320px) { #bar button, #bar a { font-size: 1.1rem; padding: 0 7px; } :root { --panel: 340px; } }
-  @media (max-width: 1120px) and (min-width: 821px) { #bar .tools span { display: none; } #bar .tools button, #bar .tools a { min-width: 44px; } }
+  @media (max-width: 1320px) { #bar button, #bar a { font-size: 1.1rem; padding: 0 7px; } #bar .tabs button { font-size: 1.35rem; } :root { --panel: 350px; } }
+  @media (max-width: 1120px) and (min-width: 821px) { #bar .tools span { display: none; } #bar .tools button, #bar .tools a { min-width: 44px; } #bar .tabs button { font-size: 1.2rem; gap: 9px; } .pips i { width: 8px; } }
   @media (max-width: 820px) {
-    #panel { left: 8px; right: 8px; top: auto; bottom: 72px; width: auto; height: 46vh; height: 46dvh; border-top: 4px solid var(--c); }
-    #panel header { position: absolute; z-index: 1; right: 8px; top: 0; width: 96px; height: 96px; background: none; pointer-events: none; }
+    #panel { left: 8px; right: 8px; top: auto; bottom: 72px; width: auto; height: 46vh; height: 46dvh; }
+    #panel::before { content: ""; flex: none; height: 4px; background: var(--c); }
+    #panel header { position: absolute; z-index: 1; right: 8px; top: 0; width: 104px; height: 104px; background: none; pointer-events: none; }
     #panel header::after { display: none; }
-    #panel header .sprite { width: 96px; height: 96px; margin: -48px; }
+    #panel header .sprite, #panel header .sprite.burn { width: 140px; height: 140px; margin: -66px -70px; }
     #panel .scroll { padding: 16px 18px 18px; }
     #panel h1, #panel h2, .kind, .crumb { max-width: calc(100% - 92px); }
     #panel h1, #panel h2 { font-size: 2.1rem; }
@@ -129,13 +154,14 @@
     #bar .views { flex: 2 1 0; }
     #bar .tabs { flex: 6 1 0; }
     #bar .tools { flex: 1 1 0; }
-    #bar span, #bar a, #bar .zoom { display: none; }
+    .where small { display: none; }
+    #bar span, #bar .tabs button > span, #bar a, #bar .zoom { display: none; }
     #bar .i, #bar .tools .i { width: 30px; height: 30px; }
     .spot .name { font-size: calc(13px * var(--k, 1)); }
     .spot.sector .name { font-size: calc(21px * var(--k, 1)); max-width: calc(124px * var(--k, 1)); }
     .spot.core .name { font-size: 28px; }
   }
-  @media (max-height: 740px) and (min-width: 821px) { #panel header { height: 120px; } #panel header .sprite { width: 96px; height: 96px; margin: -50px -48px; } }
+  @media (max-height: 740px) and (min-width: 821px) { #panel header { height: 128px; } #panel header .sprite, #panel header .sprite.burn { width: 160px; height: 160px; margin: -82px -80px; } }
   @media (prefers-reduced-motion: reduce) { .sprite { animation: none; } #bar .i { transition: none; } }
 
   #oops { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; }
@@ -161,9 +187,10 @@
   const stage = $("stage"), panel = $("panel"), sky = $("sky"), g = sky.getContext("2d");
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), narrow = matchMedia("(max-width: 820px)");
   const TAU = Math.PI * 2, FRAMES = 48, INK = "#090a1c";
-  const PLANET = 90, STAR = 96, CORE = 216, GALAXY = 1408, LIFT = 16;      // drawn sizes in chart units, as in build.py
+  const PX = 1.5, PLANET = 80 * PX, STAR = 88 * PX, CORE = 152 * PX, SHIP = 40 * PX;     // one sprite pixel is PX chart units, as in build.py
+  const GALAXY = 1408, BELT = 148, LIFT = 16;
 
-  let data, icons, C;
+  let data, icons, sizes, C;
   const all = [], sectors = [], ties = [], spots = [], img = {}, glyph = {};
   let core;
   let sel = { view: "core", sector: null, id: null };
@@ -188,16 +215,16 @@
   const sprite = (id, parent, burn) => {
     const n = tag("span", "sprite" + (burn ? " burn" : ""), parent);
     n.setAttribute("aria-hidden", "true");
-    n.style.backgroundImage = `url("sprites/${id}.png")`;
+    n.style.backgroundImage = (burn ? "" : `url("sprites/night-${sizes[id].night}.png"), `) + `url("sprites/${id}.png")`;
     return n;
   };
   const load = id => new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[id] = i; ok(); }; i.onerror = no; i.src = `sprites/${id}.png`; });
   const json = f => fetch(f).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
 
-  Promise.all([json("nav.json"), json("icons.json")])
-    .then(async ([d, i]) => {
-      data = d; icons = i; C = d.chart;
-      await Promise.all(["core", "galaxy", "ship", ...d.sectors.flatMap(s => ["star-" + s.id, ...s.systems.map(y => y.id)])].map(load));
+  Promise.all([json("nav.json"), json("icons.json"), json("sprites/sizes.json")])
+    .then(async ([d, i, z]) => {
+      data = d; icons = i; sizes = z; C = d.chart;
+      await Promise.all(["core", "galaxy", "ship", ...new Set(Object.values(z).map(v => "night-" + v.night)), ...d.sectors.flatMap(s => ["star-" + s.id, "glow-" + s.id, ...s.systems.map(y => y.id)])].map(load));
       build();
     })
     .catch(e => { console.error(e); $("oops").hidden = false; panel.style.display = $("bar").style.display = "none"; });
@@ -208,10 +235,18 @@
       const a = -TAU / 4 + TAU * (i / sectors.length + year);
       s.x = C.cx + C.radius * Math.cos(a); s.y = C.cy + C.radius * C.tilt * Math.sin(a);
       s.items.forEach((p, j) => {
-        const b = i * 0.9 + TAU * (j / s.items.length + year * C.turns);
-        p.x = s.x + s.ring * Math.cos(b); p.y = s.y + s.ring * C.ringTilt * Math.sin(b);
+        const b = i * 0.9 + TAU * (j / s.items.length + year * C.turns), r = s.rings[j % s.rings.length];
+        p.x = s.x + r * Math.cos(b); p.y = s.y + r * C.ringTilt * Math.sin(b);
+        p.turn = b / TAU % 1;                                               // which side of the planet is in the dark
       });
     });
+  }
+  // control point for a link that bends round pivot, as in build.py
+  function bow(a, b, pivot, clear) {
+    const mx = (a.x + b.x) / 2 - pivot.x, my = (a.y + b.y) / 2 - pivot.y, len = Math.hypot(mx, my), flat = len < 30;
+    const ux = flat ? a.y - b.y : mx, uy = flat ? b.x - a.x : my, m = flat ? 0 : len;
+    const k = (2 * Math.max(m * 1.08, clear) - m) / (Math.hypot(ux, uy) || 1);
+    return { x: pivot.x + ux * k, y: pivot.y + uy * k };
   }
 
   function spot(cls, label, o, size, dy, pick) {
@@ -229,8 +264,8 @@
   function build() {
     core = { data: data.core, x: C.cx, y: C.cy };
     data.sectors.forEach((sec, si) => {
-      const s = { data: sec, color: sec.color, si, ring: C.rings[sec.systems.length] || 142, items: [] };
-      sec.systems.forEach(y => { const p = { data: y, color: sec.color, si, sector: s, k: all.length }; s.items.push(p); all.push(p); });
+      const s = { data: sec, color: sec.color, si, rings: C.rings[sec.systems.length < 5 ? "few" : "many"], items: [] };
+      sec.systems.forEach(y => { const p = { data: y, color: sec.color, si, sector: s, k: all.length, r: sizes[y.id].r * PX }; s.items.push(p); all.push(p); });
       sectors.push(s);
       const c = tag("canvas"); c.width = c.height = 15;
       const x = c.getContext("2d"); x.fillStyle = INK;
@@ -241,10 +276,10 @@
     data.relations.forEach(r => { const a = by(r.a), b = by(r.b); if (a && b) ties.push({ a, b, why: r.why, far: a.si !== b.si }); });
     move();
 
-    spot("core", `${core.data.name}, ${core.data.role}`, core, 92, 60, () => go("core"));
+    spot("core", `${core.data.name}, ${core.data.role}`, core, 116, 56, () => go("core"));
     sectors.forEach((s, i) => {
-      spot("sector", `${s.data.name} sector`, s, 52, 14, () => go("sector", i));
-      s.items.forEach(p => spot("planet", `${p.data.name}, ${s.data.name}`, p, 62, 31, () => go("project", p.si, p.data.id)));
+      spot("sector", `${s.data.name} sector`, s, 72, 20, () => go("sector", i));
+      s.items.forEach(p => spot("planet", `${p.data.name}, ${s.data.name}`, p, p.r * 2 + 6, p.r + 6, () => go("project", p.si, p.data.id)));
     });
 
     const button = (parent, ic, label, colour, fn, cls) => {
@@ -257,7 +292,10 @@
     };
     button($("views"), "sun", "Galaxy", "", () => go("core"));
     button($("views"), "list", "Index", "", () => go("index"));
-    sectors.forEach((s, i) => button($("tabs"), s.data.icon, s.data.name, s.color, () => go("sector", i)));
+    sectors.forEach((s, i) => {
+      const b = button($("tabs"), s.data.icon, s.data.name, s.color, () => go("sector", i)), pips = tag("span", "pips", b.lastChild);
+      s.items.forEach(() => tag("i", "", pips));
+    });
     const play = button($("tools"), "pause", "Pause", "", () => setPlaying(!playing));
     play.id = "play";
     button($("tools"), "minus", "Zoom out", "", () => zoomMid(1 / 1.4), "zoom").lastChild.textContent = "Out";
@@ -299,8 +337,8 @@
   }
   function frameUp() {
     const f = free();
-    if (sel.view === "project") { const p = all.find(q => q.data.id === sel.id); aim(() => ({ x: p.x, y: p.y, dy: 12 }), narrow.matches ? 1.5 : 2); }
-    else if (sel.view === "sector") { const s = sectors[sel.sector], w = (s.ring + 90) * 2; aim(() => ({ x: s.x, y: s.y, dy: 14 }), Math.min(1.7, f.w / w, f.h / (w * 0.94))); }
+    if (sel.view === "project") { const p = all.find(q => q.data.id === sel.id); aim(() => ({ x: p.x, y: p.y, dy: 12 }), narrow.matches ? 1.33 : 2); }
+    else if (sel.view === "sector") { const s = sectors[sel.sector], w = (s.rings[0] + 95) * 2; aim(() => ({ x: s.x, y: s.y, dy: 14 }), Math.min(1.7, f.w / w, f.h / (w * 0.94))); }
     else aim(() => ({ x: C.cx, y: C.height / 2 - 14 }), home);
   }
 
@@ -329,23 +367,28 @@
       g.setLineDash(dash ? dash.map(v => v * z) : []); g.lineDashOffset = dash ? -now / 1000 * 14 * z * (calm.matches ? 0 : 1) : 0;
       g.beginPath(); g.moveTo(X(a.x), Y(a.y)); g.lineTo(X(b.x), Y(b.y)); g.stroke();
     };
-    const packet = (a, b, colour, k) => {                                   // a bright pixel running along a link
-      if (calm.matches) return;
-      const u = (now / 2600 + k) % 1, p = Math.max(3 * r, 5 * z);
-      g.globalAlpha = Math.min(1, Math.sin(u * Math.PI) * 2); g.fillStyle = colour;
-      g.fillRect(X(a.x + (b.x - a.x) * u) - p / 2, Y(a.y + (b.y - a.y) * u) - p / 2, p, p);
+    const bend = (t, colour, w, alpha, k, spark) => {                        // a link, and a bright pixel running along it
+      const { a, b } = t, q = t.far ? bow(a, b, core, 190) : bow(a, b, a.sector, 104);
+      g.globalAlpha = alpha; g.strokeStyle = colour; g.lineWidth = Math.max(1, w * z);
+      g.setLineDash(t.far ? [7 * z, 7 * z] : []); g.lineDashOffset = t.far && !calm.matches ? -now / 1000 * 14 * z : 0;
+      g.beginPath(); g.moveTo(X(a.x), Y(a.y)); g.quadraticCurveTo(X(q.x), Y(q.y), X(b.x), Y(b.y)); g.stroke();
+      if (!spark || calm.matches) return;
+      const u = (now / 2600 + k) % 1, v = 1 - u, p = Math.max(3 * r, 5 * z), at = i => v * v * a[i] + 2 * u * v * q[i] + u * u * b[i];
+      g.globalAlpha = Math.min(1, Math.sin(u * Math.PI) * 2); g.fillStyle = "#fff5c4";
+      g.fillRect(X(at("x")) - p / 2, Y(at("y")) - p / 2, p, p);
     };
     sectors.forEach(s => {
-      const on = lit(s) && (sel.sector === null || s.si === sel.sector);
+      const on = sel.sector === null || s.si === sel.sector, d = s.rings[0] * 2.5 * z;
+      g.globalAlpha = on ? 1 : 0.3;
+      g.drawImage(img["glow-" + s.data.id], X(s.x) - d / 2, Y(s.y) - d / 2, d, d);
       line(core, s, s.color, 3, on ? 0.6 : 0.15, [3, 11]);
-      g.setLineDash([]); g.globalAlpha = on ? 0.4 : 0.12; g.lineWidth = Math.max(1, 2 * z);
-      g.beginPath(); g.ellipse(X(s.x), Y(s.y), s.ring * z, s.ring * C.ringTilt * z, 0, 0, TAU); g.stroke();
+      g.setLineDash([]); g.globalAlpha = on ? 0.45 : 0.12; g.lineWidth = Math.max(1, 1.5 * z);
+      s.rings.forEach(o => { g.beginPath(); g.ellipse(X(s.x), Y(s.y), o * z, o * C.ringTilt * z, 0, 0, TAU); g.stroke(); });
     });
     ties.forEach((t, k) => {
       const hot = sel.id ? t.a.data.id === sel.id || t.b.data.id === sel.id : false;
       const on = hot || (!sel.id && (sel.sector === null || t.a.si === sel.sector || t.b.si === sel.sector));
-      line(t.a, t.b, hot ? "#fff5c4" : t.a.color, hot ? 3 : 2, hot ? 0.95 : on ? 0.55 : 0.1, t.far ? [7, 7] : null);
-      if (hot || (on && t.far)) packet(t.a, t.b, "#fff5c4", k * 0.37);
+      bend(t, hot ? "#fff5c4" : t.a.color, hot ? 3 : 2.5, hot ? 0.95 : on ? 0.6 : 0.1, k * 0.37, hot || (on && t.far));
     });
 
     const strip = (id, o, w, secs, off, alpha, lift = 0) => {
@@ -357,13 +400,17 @@
     sectors.forEach(s => {
       const a = sel.sector === null || s.si === sel.sector ? 1 : 0.35;
       strip("star-" + s.data.id, s, STAR, 7, s.si * 0.17, a, LIFT);
-      const d = 30 * z; g.drawImage(glyph[s.data.id], X(s.x) - d / 2, Y(s.y - LIFT) - d / 2, d, d);
+      const d = 37.5 * z; g.drawImage(glyph[s.data.id], X(s.x) - d / 2, Y(s.y - LIFT) - d / 2, d, d);
     });
-    all.forEach(p => strip(p.data.id, p, p.hover || p.data.id === sel.id ? PLANET * 1.14 : PLANET, 16, p.k * 0.106, lit(p) ? 1 : 0.3));
+    all.forEach(p => {
+      const w = p.hover || p.data.id === sel.id ? PLANET * 1.14 : PLANET, d = w * z, a = lit(p) ? 1 : 0.3, night = img["night-" + sizes[p.data.id].night];
+      strip(p.data.id, p, w, 16, p.k * 0.106, a);
+      if (a === 1) g.drawImage(night, Math.floor(p.turn * FRAMES) * 80, 0, 80, 80, X(p.x) - d / 2, Y(p.y) - d / 2, d, d);
+    });
 
     const p = all.find(q => q.data.id === sel.id);
     if (p) {                                                                // corner ticks on the project you are visiting
-      const h = 45 * z, t = 3 * z, L = 13 * z, x = X(p.x), y = Y(p.y) - 1 * z;
+      const h = (p.r * 1.14 + 14) * z, t = 3 * z, L = 13 * z, x = X(p.x), y = Y(p.y) - 1 * z;
       g.globalAlpha = 1; g.fillStyle = "#fff5c4";
       for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
         if (sy > 0) continue;
@@ -380,7 +427,7 @@
     // ship.png holds the model rendered at 32 headings; rows are bank (left, level, right) by engine frame
     const n = 40, col = ((Math.round(ship.a / TAU * 32) % 32) + 32) % 32, flying = ship.t < 1;
     const bank = ship.roll < -0.35 ? 0 : ship.roll > 0.35 ? 2 : 1, burn = (flying ? 2 : 0) + (calm.matches ? 0 : Math.floor(now / 90) % 2);
-    const d = 56 * z;
+    const d = SHIP * z;
     g.drawImage(img.ship, col * n, (bank * 4 + burn) * n, n, n, X(ship.x) - d / 2, Y(ship.y) - d / 2, d, d);
 
     // names and hit areas ride along in screen space, so text stays sharp at any zoom
@@ -392,7 +439,7 @@
       s.n.style.transform = `translate3d(${(X(o.x) / r).toFixed(1)}px, ${(Y(o.y - lift) / r).toFixed(1)}px, 0)`;
       const d = Math.max(24, s.size * cam.z);
       if (s.d !== d) { s.d = d; s.b.style.width = s.b.style.height = d + "px"; }
-      const top = (s.dy + lift) * cam.z; if (s.top !== top) { s.top = top; s.name.style.top = top + "px"; }
+      const top = (s.dy * (s.o.r && s.o.data.id === sel.id ? 1.14 : 1) + lift) * cam.z + (s.o.r ? 3 : 0); if (s.top !== top) { s.top = top; s.name.style.top = top + "px"; }
       s.n.classList.toggle("mute", small && !!o.sector && o.si !== sel.sector);
       s.n.classList.toggle("dim", o !== core && (o.items ? sel.sector !== null && o.si !== sel.sector : !lit(o)));
       s.n.classList.toggle("on", !!o.sector && o.data.id === sel.id);
@@ -426,8 +473,8 @@
   /* ---- the ship flies a curve to whatever you pick, then circles it */
   function berth(now) {
     const p = all.find(q => q.data.id === sel.id), s = sel.sector !== null ? sectors[sel.sector] : null;
-    const o = p || s || core, rad = p ? 64 : s ? 74 : 128, a = calm.matches ? -0.8 : now / (p ? 1500 : 3200);
-    return { x: o.x + rad * Math.cos(a), y: o.y - (s && !p ? LIFT : 0) + rad * 0.62 * Math.sin(a) };
+    const o = p || s || core, rad = p ? p.r * 1.14 + 38 : s ? 98 : BELT, a = calm.matches ? -0.8 : now / (p ? 1800 : s ? 3200 : 7600);
+    return { x: o.x + rad * Math.cos(a), y: o.y - (s && !p ? LIFT : 0) + rad * (p || s ? 0.62 : C.tilt) * Math.sin(a) };
   }
   function sail(dt, now) {
     const to = berth(now), was = { x: ship.x, y: ship.y };
@@ -456,7 +503,10 @@
     sel = { view, sector: si, id };
     linked = new Set(id ? ties.flatMap(t => t.a.data.id === id ? [t.b] : t.b.data.id === id ? [t.a] : []) : []);
     [...$("views").children].forEach((b, i) => b.setAttribute("aria-pressed", String(view === ["core", "index"][i])));
-    [...$("tabs").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === si)));
+    [...$("tabs").children].forEach((b, i) => {
+      b.setAttribute("aria-pressed", String(i === si));
+      b.querySelectorAll("i").forEach((n, j) => n.classList.toggle("on", i === si && sectors[i].items[j].data.id === id));
+    });
     render();
     frameUp();
     if (changed) { ship.from = { x: ship.x, y: ship.y }; ship.t = 0; const o = berth(last); ship.ms = Math.min(1.7, 0.7 + Math.hypot(o.x - ship.x, o.y - ship.y) / 900); }
@@ -470,11 +520,11 @@
     if (p) go("project", p.si, h, true); else if (si >= 0) go("sector", si, null, true); else if (h === "index") go("index", null, null, true); else return false;
     return true;
   }
-  function step(n) {
+  function near(n) {
     const i = all.findIndex(a => a.data.id === sel.id);
-    const p = i >= 0 ? all[(i + n + all.length) % all.length] : sel.sector !== null ? sectors[sel.sector].items.at(n > 0 ? 0 : -1) : all.at(n > 0 ? 0 : -1);
-    go("project", p.si, p.data.id);
+    return i >= 0 ? all[(i + n + all.length) % all.length] : sel.sector !== null ? sectors[sel.sector].items.at(n > 0 ? 0 : -1) : all.at(n > 0 ? 0 : -1);
   }
+  function step(n) { const p = near(n); go("project", p.si, p.data.id); }
 
   /* ---- panel */
   function render() {
@@ -483,6 +533,7 @@
     const head = tag("header", "", panel), box = tag("div", "scroll", panel);
     const s = sel.sector === null ? null : sectors[sel.sector], p = all.find(a => a.data.id === sel.id);
     panel.style.setProperty("--c", s ? s.color : "var(--gold)");
+    if (s) panel.style.setProperty("--at", ["50% 12%", "88% 62%", "22% 66%"][s.si % 3]); else panel.style.removeProperty("--at");     // that sector's arm of the spiral
     const meta = y => [y.kind, y.year].filter(Boolean).join(", ");
     const linksOf = list => {
       const row = tag("div", "links", box);
@@ -504,7 +555,8 @@
     const title = (level, text) => { const h = tag(level, "", box, text); h.tabIndex = -1; h.style.outline = "none"; if (hadFocus) h.focus({ preventScroll: true }); };
     if (p) {
       sprite(p.data.id, head);
-      const crumb = tag("button", "crumb", box); crumb.type = "button"; icon(s.data.icon, crumb); crumb.append(s.data.name);
+      const where = tag("div", "where", box), crumb = tag("button", "crumb", where); crumb.type = "button"; icon(s.data.icon, crumb); crumb.append(s.data.name);
+      tag("small", "", where, `${s.items.indexOf(p) + 1} of ${s.items.length}`);
       crumb.addEventListener("click", () => go("sector", p.si));
       title("h2", p.data.name);
       tag("p", "kind", box, meta(p.data));
@@ -535,13 +587,25 @@
       title("h1", core.data.name);
       tag("p", "kind", box, core.data.role);
       tag("p", "text", box, core.data.summary);
-      tag("p", "text", box, `Every planet is a project, ${all.length} in all, and the lines between them show how the work connects. Pick one to fly there.`);
       linksOf(core.data.links);
+      const h = tag("h3", "", box); icon("sun", h); h.append(`${all.length} projects`);
+      const ul = tag("ul", "worlds", box);
+      sectors.forEach(q => {
+        const b = tag("button", "", tag("li", "", ul));
+        b.type = "button"; b.style.setProperty("--c", q.color);
+        sprite("star-" + q.data.id, b, true);
+        tag("b", "", b, q.data.name); tag("small", "", b, `${q.items.length} projects`);
+        const row = tag("span", "row", b); q.items.forEach(y => sprite(y.data.id, row));
+        b.addEventListener("click", () => go("sector", q.si));
+      });
     }
     const nav = tag("div", "step", panel);
     const back = tag("button", "", nav), next = tag("button", "", nav);
     back.type = next.type = "button";
-    icon("back", back); back.append("Previous"); next.append("Next"); icon("next", next);
+    icon("back", back);
+    tag("b", "", tag("span", "", back, "Previous"), near(-1).data.name);
+    tag("b", "", tag("span", "", next, "Next"), near(1).data.name);
+    icon("next", next);
     back.addEventListener("click", () => step(-1)); next.addEventListener("click", () => step(1));
   }
 

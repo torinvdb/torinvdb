@@ -3,6 +3,9 @@
 Paints the star chart's sprites from docs/nav.json, all in code:
 
   docs/sprites/<system id>.png   a 48-frame strip of that project's planet turning
+  docs/sprites/night-<n>.png     48 frames of night falling as a planet of radius n circles its star
+  docs/sprites/sizes.json        planet radii, so the charts can place names and nights
+  docs/sprites/glow-<id>.png     the light a sector star throws on its system
   docs/sprites/core.png          the star in the middle
   docs/sprites/star-<id>.png     the star each sector turns around
   docs/sprites/galaxy.png        the spiral behind the chart, one arm per sector
@@ -25,7 +28,7 @@ from noise import BAYER, fbm, hash2, vnoise
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(HERE, "..", "docs")
 OUT = os.path.join(DOCS, "sprites")
-SIZE, FRAMES = 64, 48
+SIZE, FRAMES = 80, 48          # one sprite pixel is 1.5 chart units for everything in front of the spiral
 INK = np.array([9, 10, 28.0])
 
 
@@ -49,22 +52,22 @@ R = {
 
 # kind picks the surface; base and alt are ramps; r is the radius in pixels
 PLANETS = {
-    "gpt4o": dict(kind="bands", base="ember", alt="rose", r=22, storm=True),
-    "operator": dict(kind="city", base="night", alt="ember", r=18),
-    "o3mini": dict(kind="lava", base="slate", alt="ember", r=13, moon="sand"),
-    "deepresearch": dict(kind="land", base="rose", alt="sand", r=20, clouds=0.5),
-    "redteaming": dict(kind="bands", base="sand", alt="ember", r=16, ring="sand"),
-    "runtime": dict(kind="city", base="teal", alt="gold", r=18, orbit="teal"),
-    "training": dict(kind="land", base="sky", alt="moss", r=20, clouds=0.55),
-    "ethics": dict(kind="split", base="ember", alt="ice", r=17),
-    "dynastai": dict(kind="crystal", base="teal", alt="teal", r=17),
-    "finosgov": dict(kind="bands", base="gold", alt="sand", r=17, ring="gold"),
-    "argotm": dict(kind="bands", base="violet", alt="ember", r=22, storm=True),
-    "argorce": dict(kind="shatter", base="violet", alt="ember", r=18),
-    "envoy": dict(kind="land", base="sky", alt="ice", r=18, ring="ice"),
-    "eks": dict(kind="tiles", base="sky", alt="gold", r=18),
-    "zerotrust-training": dict(kind="land", base="moss", alt="gold", r=20, orbit="moss"),
-    "nist": dict(kind="ice", base="moss", alt="ice", r=17, moon="ice"),
+    "gpt4o": dict(kind="bands", base="ember", alt="rose", r=26, storm=True),
+    "operator": dict(kind="city", base="night", alt="ember", r=20),
+    "deepresearch": dict(kind="land", base="rose", alt="sand", r=23, clouds=0.5),
+    "o3mini": dict(kind="lava", base="slate", alt="ember", r=15, moon="sand"),
+    "redteaming": dict(kind="bands", base="sand", alt="ember", r=19, ring="sand"),
+    "ethics": dict(kind="split", base="ember", alt="ice", r=19),
+    "finosgov": dict(kind="bands", base="gold", alt="sand", r=20, ring="gold"),
+    "training": dict(kind="land", base="violet", alt="gold", r=20, clouds=0.5),
+    "runtime": dict(kind="city", base="teal", alt="gold", r=25, orbit="teal"),
+    "dynastai": dict(kind="crystal", base="teal", alt="teal", r=20),
+    "argotm": dict(kind="bands", base="violet", alt="ember", r=26, storm=True),
+    "argorce": dict(kind="shatter", base="violet", alt="ember", r=20),
+    "envoy": dict(kind="land", base="sky", alt="ice", r=20, ring="ice"),
+    "eks": dict(kind="tiles", base="sky", alt="gold", r=20),
+    "spiffe": dict(kind="land", base="sky", alt="moss", r=24, clouds=0.55, orbit="sky"),
+    "nist": dict(kind="ice", base="night", alt="ice", r=18, moon="ice"),
 }
 
 
@@ -142,15 +145,48 @@ def shade(tone, name, by):
     return r[np.clip(v.astype(int), 0, len(r) - 1)]
 
 
-def planet_frame(sp, f, seed, light):
+def night(r, notch):
+    """Shadow and rim light for a planet of radius r, one frame per step round its star.
+    Kept apart from the planet strips so day and night can follow the orbit."""
+    S = SIZE
+    yy, xx = np.mgrid[0:S, 0:S]
+    by = BAYER[yy % 4, xx % 4]
+    nx, ny = (xx + 0.5 - S / 2) / r, (yy + 0.5 - S / 2) / r
+    q = nx * nx + ny * ny
+    m = q <= 1
+    if notch:
+        m &= ~blown(nx, ny, q)
+    nz = np.sqrt(np.clip(1 - q, 0, 1))
+    out = []
+    for f in range(FRAMES):
+        b = 2 * np.pi * f / FRAMES                       # the star lies back along the orbit radius
+        L = np.array([-np.cos(b), -np.sin(b) * 0.88, 0.42])
+        L /= np.linalg.norm(L)
+        lam = nx * L[0] + ny * L[1] + nz * L[2]
+        img = np.zeros((S, S, 4))
+        lv = np.clip(np.floor((0.5 - lam) * 5.2 + by), 0, 4).astype(int)
+        img[m] = np.concatenate([np.broadcast_to(INK * 0.8, (S, S, 3)), np.array([0, 60, 112, 158, 188.0])[lv][..., None]], 2)[m]
+        rim = m & (q > (1 - 1.5 / r) ** 2) & (lam > 0.42)
+        img[rim] = [255, 246, 214, 130]
+        hot = m & (lam > 0.93 + by * 0.06)
+        img[hot] = [255, 250, 230, 84]
+        out.append(img)
+    return out
+
+
+def blown(nx, ny, q):
+    """The wedge missing from a shattered planet."""
+    return (np.abs(np.arctan2(ny + 0.1, nx + 0.1) + 0.7) < 0.55 + 0.12 * np.sign(np.sin(q * 26))) & (q > 0.12)
+
+
+def planet_frame(sp, f, seed):
     S = SIZE
     img = np.zeros((S, S, 4))
     yy, xx = np.mgrid[0:S, 0:S]
     by = BAYER[yy % 4, xx % 4]
     x, y = xx + 0.5 - S / 2, yy + 0.5 - S / 2
     r, a = sp["r"], 2 * np.pi * f / FRAMES
-    L = np.array([light[0], light[1], 0.55])
-    L /= np.linalg.norm(L)
+    L = np.array([-0.35, -0.45, 0.82])                   # a soft, near-frontal light; night() adds the hard one
 
     def put(m, c, alpha=255):
         img[m, :3] = c[m] if np.ndim(c) == 3 else c
@@ -200,11 +236,11 @@ def planet_frame(sp, f, seed, light):
     lat, lon = np.arcsin(np.clip(py, -1, 1)), (np.arctan2(px, nz) - a) % (2 * np.pi)
     off, mask, hot = surface(sp["kind"], lon, lat, seed, a)
     lam = nx * L[0] + ny * L[1] + nz * L[2]
-    tone = 0.1 + 0.74 * np.clip(lam * 1.05 + 0.04, 0, 1) + off * np.clip(0.35 + lam, 0.1, 1)
+    tone = 0.34 + 0.42 * np.clip(lam, 0, 1) + off * 1.05
     c = shade(tone, sp["base"], by)
     c[mask] = shade(tone + 0.05, sp["alt"], by)[mask]
     if hot.any():        # these glow, brighter on the dark side
-        bright = R[sp["alt"]][np.where(lam > 0.35, 4, 5)]
+        bright = R[sp["alt"]][np.full(lam.shape, 5)]
         c[hot] = bright[hot]
     if sp.get("storm"):
         sx, sy = np.angle(np.exp(1j * (lon - 2.2))), (lat - 0.35) * 1.8
@@ -220,14 +256,11 @@ def planet_frame(sp, f, seed, light):
         c[sh] = c[sh] * 0.68
         cl = n > 1.06 - sp["clouds"]
         c[cl] = shade(tone + 0.2, "ice", by)[cl]
-    # lit atmosphere rim
-    rim = m & (q > (1 - 1.7 / r) ** 2) & (lam > 0.25)
-    c[rim] = c[rim] * 0.55 + R[sp["base"]][6] * 0.45
     if sp["kind"] == "shatter":
         # a wedge has blown out; the core glows and the pieces drift
         ang = np.arctan2(ny + 0.1, nx + 0.1)
         jag = 0.55 + 0.12 * np.sign(np.sin(q * 26))
-        gone = m & (np.abs(ang + 0.7) < jag) & (q > 0.12)
+        gone = m & blown(nx, ny, q)
         inner = m & (np.abs(ang + 0.7) < jag + 0.16) & (q > 0.08) & ~gone
         c[inner] = R["ember"][np.where(q[inner] > 0.5, 3, 5)]
         put(m & ~gone, c)
@@ -285,7 +318,17 @@ def star_frames(size, r, name, reach, seed=3):
     return out
 
 
-def galaxy(data, n=640):
+def glow(colour, n=160):
+    """Dithered light around a sector star, brightest close in."""
+    yy, xx = np.mgrid[0:n, 0:n]
+    d = np.hypot(xx + 0.5 - n / 2, yy + 0.5 - n / 2) / (n / 2)
+    lv = np.clip(np.floor(np.clip(1 - d, 0, 1) ** 1.7 * 6 + BAYER[yy % 4, xx % 4]), 0, 6)
+    rgb = np.array([int(colour[i:i + 2], 16) for i in (1, 3, 5)], float)
+    img = np.dstack([np.broadcast_to(rgb, (n, n, 3)), np.where(d < 1, lv * 11, 0)])
+    return Image.fromarray(img.astype(np.uint8), "RGBA")
+
+
+def galaxy(data, n=704):
     """A spiral seen face on. Each arm winds out through one sector and takes its
     colour. The chart tilts and turns this image at the same rate as the sectors."""
     yy, xx = np.mgrid[0:n, 0:n]
@@ -293,31 +336,44 @@ def galaxy(data, n=640):
     d, th = np.hypot(x, y), np.arctan2(y, x)
     by = BAYER[yy % 4, xx % 4]
     k = len(data["sectors"])
-    warp = fbm(xx / 46, yy / 46, 3, 5) - 0.5
-    dust = fbm(xx / 24 + 40, yy / 24, 5, 5)
     where = data["chart"]["radius"] / 704                                       # sector orbit as a share of the image
-    phase = th + np.pi / 2 - 1.25 * np.log(np.maximum(d, 0.03) / where) + warp * 1.1
+    wx, wy = fbm(xx / 70, yy / 70, 3, 4) - 0.5, fbm(xx / 70 + 30, yy / 70, 4, 4) - 0.5
+    phase = th + np.pi / 2 - 1.5 * np.log(np.maximum(d, 0.03) / where) + wx * 1.3
     arm = np.cos(phase * k) * 0.5 + 0.5
     who = np.round(phase / (2 * np.pi / k)).astype(int) % k
-    body = np.exp(-((d - where * 0.95) / 0.33) ** 2)
-    dens = arm ** 1.5 * body * (0.55 + 1.2 * np.clip(dust - 0.3, 0, 1)) + 0.75 * np.exp(-(d / 0.2) ** 2)
-    dens -= np.clip(dust - 0.6, 0, 1) * 1.1 * body          # dark lanes
-    dens *= np.clip((1 - d) * 5, 0, 1)
-    lv = np.clip(np.floor(np.clip(dens, 0, 1) * 7 + by), 0, 7).astype(int)
-    a = np.array([0, 0.09, 0.17, 0.26, 0.35, 0.45, 0.56, 0.68])[lv][..., None]
+    # gas pulled into threads: ridged noise, stretched along the arms and bent by the same warp
+    u, v = xx / 34 + wx * 3.2, yy / 34 + wy * 3.2
+    gas = 1 - np.abs(fbm(u, v, 5, 5) - 0.5) * 3.4
+    veil = fbm(u * 0.5 + 9, v * 0.5, 8, 4)
+    body = np.clip(np.exp(-((d - where * 0.9) / 0.36) ** 2), 0, 1)
+    dens = arm ** 1.7 * body * (0.24 + 0.56 * np.clip(gas, 0, 1) ** 2 + 0.75 * np.clip(veil - 0.32, 0, 1))
+    dens += body * 0.2 * veil + 0.62 * np.exp(-(d / 0.17) ** 2)
+    lane = np.clip(np.cos(phase * k + 1.15), 0, 1) ** 6 * np.clip(gas, 0, 1)      # dust along the inside of each arm
+    dens = np.clip(dens * (1 - 0.6 * lane * body), 0, 1) * np.clip((1 - d) * 4, 0, 1)
+    lv = np.clip(np.floor(dens * 11 + by), 0, 9).astype(int)
+    a = np.array([0, 0.07, 0.13, 0.2, 0.28, 0.37, 0.47, 0.57, 0.68, 0.8])[lv][..., None]
     cols = np.array([[int(s["color"][i:i + 2], 16) for i in (1, 3, 5)] for s in data["sectors"]], float)
-    tint = cols[who] * 0.74 + np.array([44, 36, 120]) * 0.3
-    heart = np.clip(1.25 - d / 0.26, 0, 1)[..., None]
-    heart = np.floor(heart * 4 + by[..., None]) / 4
-    tint = tint * (1 - np.clip(heart, 0, 1)) + np.array([255, 196, 120.0]) * 0.85 * np.clip(heart, 0, 1)
+    # thin gas is violet, thick gas takes the sector colour, the brightest threads pale out
+    mix = np.clip(np.floor(dens * 6 + by) / 4, 0, 1)[..., None]
+    pale = np.clip(np.floor((dens - 0.55) * 8 + by) / 4, 0, 0.6)[..., None]
+    tint = np.array([74, 58, 158.0]) * (1 - mix) + cols[who] * 0.92 * mix
+    tint = tint * (1 - pale) + np.array([255, 240, 226.0]) * pale
+    heart = np.clip(np.floor(np.clip(1.2 - d / 0.22, 0, 1) * 5 + by) / 5, 0, 1)[..., None]
+    tint = tint * (1 - heart) + np.array([255, 190, 104.0]) * 0.9 * heart
     img = INK * (1 - a) + tint * a
-    star = hash2(xx, yy, 21) - 0.012 * np.clip(dens, 0, 1)
-    for lo, c in ((0.9955, (92, 98, 150)), (0.9982, (168, 176, 214)), (0.9994, (255, 250, 236))):
-        img[(star < 1 - lo) & (d < 0.97)] = c
-    alpha = np.where((lv > 0) | (star < 0.0045), 255, 0)
+    # a belt of rock around the core
+    belt = np.abs(d - 148 / 704 + wx * 0.012) / 0.011
+    rock = (belt < 1) & (hash2(xx // 2, yy // 2, 31) > 0.62 + belt * 0.3)
+    img[rock] = np.array([[92, 74, 92], [150, 116, 104], [214, 172, 128.0]])[(hash2(xx // 2, yy, 32) * 3).astype(int)][rock]
+    star = hash2(xx, yy, 21) - 0.02 * arm ** 2 * body * np.clip(veil, 0, 1)
+    twin = cols[who] * 0.35 + np.array([255, 250, 240.0]) * 0.65
+    for lo, c in ((0.9945, np.array([92, 98, 150.0])), (0.9975, np.array([168, 176, 214.0])), (0.9991, None)):
+        hit = (star < 1 - lo) & (d < 0.97)
+        img[hit] = twin[hit] if c is None else c
+    alpha = np.where((lv > 0) | (star < 0.0055) | rock, 255, 0)
     alpha[d >= 1] = 0
     im = Image.fromarray(np.dstack([img, alpha]).clip(0, 255).astype(np.uint8), "RGBA")
-    return im.quantize(128, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+    return im.quantize(160, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
 
 
 def main():
@@ -327,14 +383,23 @@ def main():
     for old in os.listdir(OUT):
         if old != "ship.png":                                # chart/ship.py owns that one
             os.remove(os.path.join(OUT, old))
+    sizes, nights = {}, {}
     for sec in data["sectors"]:
-        save_strip(star_frames(64, 15, sec["star"], 17, zlib.crc32(sec["id"].encode()) % 97),
+        glow(sec["color"]).save(os.path.join(OUT, f"glow-{sec['id']}.png"), optimize=True)
+        save_strip(star_frames(88, 21, sec["star"], 21, zlib.crc32(sec["id"].encode()) % 97),
                    os.path.join(OUT, f"star-{sec['id']}.png"))
         for s in sec["systems"]:
-            seed = zlib.crc32(s["id"].encode()) % 9973
-            save_strip([planet_frame(spec_for(s["id"]), f, seed, (-0.62, -0.5)) for f in range(FRAMES)],
+            seed, spec = zlib.crc32(s["id"].encode()) % 9973, spec_for(s["id"])
+            key = f"{spec['r']}{'b' if spec['kind'] == 'shatter' else ''}"
+            sizes[s["id"]] = {"r": spec["r"], "night": key}
+            nights[key] = (spec["r"], spec["kind"] == "shatter")
+            save_strip([planet_frame(spec, f, seed) for f in range(FRAMES)],
                        os.path.join(OUT, s["id"] + ".png"))
-    save_strip(star_frames(96, 22, "gold", 26), os.path.join(OUT, "core.png"))
+    for key, args in nights.items():
+        save_strip(night(*args), os.path.join(OUT, f"night-{key}.png"))
+    with open(os.path.join(OUT, "sizes.json"), "w", encoding="utf-8") as f:
+        json.dump(sizes, f, indent=1)
+    save_strip(star_frames(152, 37, "gold", 30), os.path.join(OUT, "core.png"))
     galaxy(data).save(os.path.join(OUT, "galaxy.png"), optimize=True)
     total = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT))
     print(f"wrote {len(os.listdir(OUT))} sprites, {total / 1e3:.0f} kB")

@@ -7,7 +7,7 @@
 Security engineer at [ControlPlane](https://control-plane.io). I work on agentic security in regulated industry, mostly fintech: building the platform agents run on and red teaming them in a sandbox before they reach production.
 
 <p align="center">
-  <a href="https://torinvdb.github.io/torinvdb/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/nav-computer-still.svg"/><img src="assets/nav-computer.svg" alt="Pixel-art galaxy of my work, with a planet for each project orbiting one of four sectors: AI safety and security, agentic AI engineering, cloud native security, and Zero Trust" width="864"/></picture></a>
+  <a href="https://torinvdb.github.io/torinvdb/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/nav-computer-still.svg"/><img src="assets/nav-computer.svg" alt="Pixel-art galaxy of my work, with a planet for each project orbiting one of three sectors: AI safety and security, agentic AI engineering, and cloud native security" width="864"/></picture></a>
 </p>
 
 <p align="center"><a href="https://torinvdb.github.io/torinvdb/">Open the star chart</a> to fly between projects and see how they connect. The same work is listed below.</p>
@@ -24,22 +24,19 @@ Security engineer at [ControlPlane](https://control-plane.io). I work on agentic
 - **AI red teaming research** (Two-part blog series): [Part 1](https://control-plane.io/posts/ai-red-teaming-wild-west-part-1/), [Part 2](https://control-plane.io/posts/ai-red-teaming-wild-west-part-2/)
 - **A Game of Ethics** (Open source eval harness, 2026): [Repository](https://github.com/torinvdb/a-game-of-ethics)
 - **FINOS AI Governance Framework** (Industry framework): [Framework](https://air-governance-framework.finos.org/)
+- **AI Security training** (Course author and lead trainer, 2026): Author and lead ControlPlane's AI Security training. The agent sandboxing content was built with Docker, who sponsored the 2026 North America roadshow, starting in Toronto and New York.
 
 ### Agentic AI engineering
 
 - **Agent runtime** (Platform engineering): Build and operate the runtime AI agents execute on at financial services clients: sandboxed execution, scoped identities and tool permissions, and the SRE work that keeps agent workloads observable and recoverable on Kubernetes.
-- **AI Security training** (Course author and lead trainer, 2026): Author and lead ControlPlane's AI Security training. The agent sandboxing content was built with Docker, who sponsored the 2026 North America roadshow, starting in Toronto and New York.
 - **DynastAI** (GRPO demo): [Repository](https://github.com/torinvdb/DynastAI-Demo)
 
 ### Cloud native security
 
-- **Envoy Gateway threat model** (CNCF end user threat model): [Threat model](https://gateway.envoyproxy.io/docs/tasks/security/threat-model/), [Blog post](https://control-plane.io/posts/envoy-gateway-threat-model/)
 - **Argo CD threat model** (CNCF end user threat model, 2023): [Threat model](https://github.com/argoproj/argoproj/blob/main/docs/end_user_threat_model.pdf), [Case study](https://control-plane.io/case-studies/the-linux-foundation-security-considerations-for-hardening-declarative-gitops-cd-on-kubernetes/)
 - **Repo-server RCE** (Write-up, 2026): [Read it](https://control-plane.io/posts/argo-cd-repo-server-rce/)
+- **Envoy Gateway threat model** (CNCF end user threat model): [Threat model](https://gateway.envoyproxy.io/docs/tasks/security/threat-model/), [Blog post](https://control-plane.io/posts/envoy-gateway-threat-model/)
 - **EKS at Citi** (Security architecture): [Case study](https://control-plane.io/case-studies/citigroup-security-architecture-and-engineering-for-eks/)
-
-### Zero Trust
-
-- **Zero Trust training** (Linux Foundation courses, LFS482 and LFS183): [SPIFFE/SPIRE course](https://training.linuxfoundation.org/training/zero-trust-security-with-spiffe-and-spire-lfs482/), [Case study](https://control-plane.io/case-studies/linuxfoundation-zero-trust-courseware/)
+- **Zero Trust with SPIFFE and SPIRE** (Linux Foundation courses, LFS482 and LFS183): [SPIFFE/SPIRE course](https://training.linuxfoundation.org/training/zero-trust-security-with-spiffe-and-spire-lfs482/), [Case study](https://control-plane.io/case-studies/linuxfoundation-zero-trust-courseware/)
 - **High assurance at NIST** (Conference write-up, 2023): [Read it](https://control-plane.io/posts/cp-at-nist-con-2023/)
 <!-- nav:end -->
